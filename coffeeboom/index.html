@@ -6,6 +6,7 @@
 <title>Coffee Boom — сеть кофеен с 2010 года</title>
 <meta name="description" content="130+ кофеен в 12+ городах. Свой кофе, своя кухня, свои десерты ручной работы — с 2010 года.">
 <meta name="theme-color" content="#1f1c1a">
+<script>document.documentElement.classList.add("js")</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Literata:opsz,wght@7..72,300;7..72,500&display=swap" rel="stylesheet">
@@ -46,7 +47,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(245,242,237,.86);backdro
 .burger span{display:block;width:22px;height:1.5px;background:var(--ink);margin:5px auto;transition:.2s}
 
 /* hero */
-.hero{padding:56px 0 40px}
+.hero{padding:56px 0 40px;position:relative;overflow:hidden}
 .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
 .hero h1{font-size:clamp(40px,6vw,76px);margin-bottom:20px}
 .hero h1 em{font-style:normal;color:var(--accent)}
@@ -82,7 +83,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(245,242,237,.86);backdro
 .fmt.solo .big{font:300 56px/1 var(--serif);color:var(--accent)}
 
 /* own production */
-.own{background:var(--ink);color:#f3eee8}
+.own{color:#f3eee8;position:relative;overflow:hidden;background:radial-gradient(55% 70% at 90% 0%,rgba(176,120,74,.38),transparent 65%),radial-gradient(45% 60% at 0% 100%,rgba(176,120,74,.2),transparent 65%),radial-gradient(rgba(255,255,255,.045) 1px,transparent 1.2px) 0 0/22px 22px,var(--ink)}
 .own .lead{color:#a9a199}
 .own h2 em{font-style:normal;color:var(--accent)}
 .own-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
@@ -117,7 +118,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(245,242,237,.86);backdro
 .store svg{width:22px;height:22px;fill:#fff}
 
 /* franchise */
-.fr{background:#ebe4da}
+.fr{position:relative;overflow:hidden;background:radial-gradient(60% 80% at 100% 0%,rgba(255,255,255,.55),transparent 60%),radial-gradient(50% 70% at 0% 100%,rgba(176,120,74,.18),transparent 60%),linear-gradient(135deg,#efe4d6,#e5d3bf)}
 .fr-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
 .fr-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .fr-photos img{border-radius:var(--r);aspect-ratio:3/4;object-fit:cover;width:100%}
@@ -200,9 +201,72 @@ footer a:hover{color:#fff}
   .btn{height:46px}
 }
 @media (prefers-reduced-motion:reduce){.ticker div{animation:none}*{transition:none!important}}
+
+/* ===== фон ===== */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bg i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.6;will-change:transform;animation:blob 28s ease-in-out infinite alternate}
+.bg i:nth-child(1){width:60vw;height:60vw;left:-15vw;top:-20vw;background:#f2d6b6}
+.bg i:nth-child(2){width:48vw;height:48vw;right:-14vw;top:18vh;background:#e9c29c;animation-duration:34s;animation-direction:alternate-reverse}
+.bg i:nth-child(3){width:42vw;height:42vw;left:28vw;bottom:-22vw;background:#f7e3cd;animation-duration:40s}
+@keyframes blob{50%{transform:translate(7vw,5vh) scale(1.12)}100%{transform:translate(-5vw,9vh) scale(.94)}}
+.grain{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.07;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.own::before{content:"";position:absolute;width:70vmax;height:70vmax;left:50%;top:50%;margin:-35vmax;background:conic-gradient(from 0deg,transparent,rgba(176,120,74,.16),transparent 30%,rgba(255,214,170,.08),transparent 60%);animation:spin360 40s linear infinite;pointer-events:none}
+.own>.wrap{position:relative}
+@keyframes spin360{to{transform:rotate(1turn)}}
+footer{background:radial-gradient(50% 120% at 50% 0%,rgba(176,120,74,.18),transparent 70%),var(--ink)}
+
+/* ===== 3D-сцена в первом экране ===== */
+#beans{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.hero-text{position:relative;z-index:3}
+.mosaic{position:relative;z-index:1;--mx:0;--my:0;transform-style:preserve-3d;transform:perspective(1400px) rotateY(calc(var(--mx)*-7deg)) rotateX(calc(var(--my)*6deg));transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.mosaic .col:first-child{transform:translateZ(20px)}
+.mosaic .col:last-child{transform:translateZ(70px)}
+.mosaic img{box-shadow:0 30px 60px -25px rgba(60,30,10,.45)}
+
+/* ===== наклон карточек ===== */
+.formats,.own-grid,.levels,.journal,.kpi,.how,.ticks,.fr-photos,.stats,.find{perspective:1100px}
+[data-tilt]{position:relative;overflow:hidden;transition:transform .25s ease-out,box-shadow .3s;will-change:transform}
+[data-tilt]:hover{box-shadow:0 30px 60px -28px rgba(40,20,8,.5)}
+[data-tilt]::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;opacity:0;transition:opacity .3s;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.4),transparent 50%);mix-blend-mode:soft-light}
+[data-tilt]:hover::before{opacity:1}
+
+/* ===== появление с 3D-поворотом ===== */
+.js .rv{opacity:0;translate:0 46px;rotate:x 24deg;transform-origin:50% 100%;
+  transition-property:opacity,translate,rotate,transform,box-shadow;
+  transition-duration:.8s,.95s,.95s,.25s,.3s;
+  transition-delay:var(--dl,0s),var(--dl,0s),var(--dl,0s),0s,0s;
+  transition-timing-function:ease,cubic-bezier(.2,.75,.2,1),cubic-bezier(.2,.75,.2,1),ease-out,ease}
+.js .rv.in{opacity:1;translate:0 0;rotate:x 0deg}
+
+/* ===== 3D бонусная карта ===== */
+.card3d{perspective:1200px;width:min(340px,100%);aspect-ratio:1.586;margin-top:32px}
+.c3-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:card 12s cubic-bezier(.45,0,.25,1) infinite}
+.card3d:hover .c3-in{animation-play-state:paused}
+@keyframes card{0%{transform:rotateY(-22deg) rotateX(10deg)}38%{transform:rotateY(20deg) rotateX(-6deg)}50%{transform:rotateY(158deg) rotateX(8deg)}88%{transform:rotateY(200deg) rotateX(-6deg)}100%{transform:rotateY(338deg) rotateX(10deg)}}
+.c3{position:absolute;inset:0;border-radius:18px;padding:22px 24px;color:#f6efe7;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;
+  background:radial-gradient(120% 90% at 100% 0%,rgba(176,120,74,.55),transparent 55%),linear-gradient(135deg,#2e2724,#141110);box-shadow:0 40px 70px -30px rgba(40,18,6,.65),inset 0 0 0 1px rgba(255,255,255,.08)}
+.c3::after{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.16) 50%,transparent 60%);animation:sheen 6s ease-in-out infinite;pointer-events:none}
+@keyframes sheen{0%,30%{transform:translateX(-40%)}70%,100%{transform:translateX(40%)}}
+.c3-top{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}
+.c3-top b{display:grid;place-items:center;width:34px;height:34px;border:1.5px solid #e9c9a6;font:500 16px var(--serif);color:#e9c9a6}
+.c3-mid{font:300 64px/1 var(--serif);color:#e9b98a}.c3-mid small{font-size:28px;margin-left:4px}
+.c3-bot{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#bfb2a5}
+.c3.back{transform:rotateY(180deg);justify-content:center;gap:8px}
+.c3.back .strip{position:absolute;left:0;right:0;top:26px;height:38px;background:#0c0a09}
+.c3.back p{font:300 26px/1.15 var(--serif);margin-top:30px}
+.c3.back span{font-size:13px;color:#bfb2a5}
+
+@media (max-width:960px){
+  .mosaic{transform:none}.mosaic .col:first-child,.mosaic .col:last-child{transform:none}
+  .bg i{filter:blur(60px)}
+}
+@media (prefers-reduced-motion:reduce){.bg i,.own::before,.c3-in,.c3::after{animation:none}}
+
 </style>
 </head>
 <body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="grain" aria-hidden="true"></div>
 
 <header>
   <nav class="wrap nav" id="nav">
@@ -222,9 +286,10 @@ footer a:hover{color:#fff}
 
 <main>
 <!-- HERO -->
-<section class="hero">
+<section class="hero" id="hero">
+  <canvas id="beans" aria-hidden="true"></canvas>
   <div class="wrap hero-grid">
-    <div>
+    <div class="hero-text">
       <div class="eyebrow">Сеть кофеен · с 2010 года</div>
       <h1>Место, где становятся <em>друзьями</em></h1>
       <p class="lead">Свой кофе, своя кухня и десерты ручной работы — и атмосфера, в которую хочется возвращаться.</p>
@@ -332,6 +397,14 @@ footer a:hover{color:#fff}
         <a class="store" href="#"><svg viewBox="0 0 24 24"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg><span>Загрузите в<b>App Store</b></span></a>
         <a class="store" href="#"><svg viewBox="0 0 24 24"><path d="M3.6 1.8 13.4 12l-9.8 10.2c-.4-.2-.6-.7-.6-1.2V3c0-.5.2-1 .6-1.2zm11 11.4 2.6 2.7-11.3 6.4 8.7-9.1zm3.9-3.1 2.4 1.4c.8.5.8 1.7 0 2.2l-2.4 1.4-2.8-2.9 2.8-2.1zM5.9 1.7l11.3 6.4-2.6 2.7-8.7-9.1z"/></svg><span>Доступно в<b>Google Play</b></span></a>
       </div>
+      <div class="card3d" aria-hidden="true"><div class="c3-in">
+        <div class="c3 front">
+          <div class="c3-top"><b>CB</b>Coffee Boom</div>
+          <div class="c3-mid">10<small>%</small></div>
+          <div class="c3-bot"><span>Завсегдатай</span><span>Since 2010</span></div>
+        </div>
+        <div class="c3 back"><div class="strip"></div><p>1 балл = 1 ₸</p><span>Оплата баллами до 20% чека</span></div>
+      </div></div>
     </div>
     <div>
       <div class="levels">
@@ -455,5 +528,7 @@ cities.forEach(c=>{const b=document.createElement("button");b.textContent=c;b.on
 fmt.onchange=upd;upd();
 document.querySelectorAll("#nav ul a").forEach(a=>a.onclick=()=>document.getElementById("nav").classList.remove("open"));
 </script>
+<script src="js/three.min.js"></script>
+<script src="js/fx.js"></script>
 </body>
 </html>
