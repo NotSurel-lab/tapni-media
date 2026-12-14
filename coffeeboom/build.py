@@ -6,7 +6,7 @@ def img(m):
     name=m.group(1)
     im=Image.open(src+'img/'+name).convert('RGB')
     if im.width>1200: im=im.resize((1200,round(im.height*1200/im.width)))
-    b=io.BytesIO(); im.save(b,'WEBP',quality=72,method=6)
+    b=io.BytesIO(); im.save(b,'WEBP',quality=80,method=6)
     return 'src="data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()+'"'
 s=re.sub(r'src="img/([^"]+)"',img,s)
 s=s.replace(' loading="lazy"','')
