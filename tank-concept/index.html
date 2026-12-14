@@ -51,7 +51,19 @@
   .phone{font:700 18px/1 var(--display);letter-spacing:.04em}
   .phone span{display:block;font:500 11px/1.4 var(--body);color:var(--muted);letter-spacing:0}
   .hdr .btn{height:42px;padding:0 20px;font-size:14px}
-  .burger{display:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--line2);background:none;cursor:pointer}
+  .burger{display:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:none;cursor:pointer;position:relative}
+  .burger i,.burger i::before,.burger i::after{position:absolute;left:13px;width:18px;height:1.5px;background:var(--text);transition:.3s;content:""}
+  .burger i{top:21px}.burger i::before{left:0;top:-6px}.burger i::after{left:0;top:6px}
+  body.menu .burger i{background:transparent}body.menu .burger i::before{top:0;transform:rotate(45deg)}body.menu .burger i::after{top:0;transform:rotate(-45deg)}
+  .mmenu{position:fixed;inset:0;z-index:45;background:rgba(12,12,11,.97);backdrop-filter:blur(10px);padding:110px 24px 40px;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .3s}
+  body.menu{overflow:hidden}body.menu .mmenu{opacity:1;pointer-events:auto}
+  .mmenu a.l{font:700 30px/1 var(--display);padding:16px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .mmenu a.l span{color:var(--accent);font-size:20px}
+  .mmenu .mm-b{margin-top:auto;display:grid;gap:12px}
+  .mmenu .mm-b .btn{justify-content:center;width:100%}
+  .mbar{display:none}
+  .mob{display:none}
+  .td-grid>*,.cfg>*,.stage>*,.three-grid>*{min-width:0}
 
   /* hero */
   .hero{height:100vh;min-height:640px;max-height:1000px;overflow:hidden}
@@ -225,6 +237,29 @@
     .opt b{font-size:12px}
     .two{grid-template-columns:1fr}
     .info h3{font-size:32px}
+    .mbar{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(12,12,11,.92);backdrop-filter:blur(12px);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .35s}
+    .mbar.show{transform:none}
+    .mbar .btn{justify-content:center;height:50px}
+    footer{padding-bottom:110px}
+    .hero{min-height:700px}
+    .hero-txt{align-items:flex-end;padding-bottom:120px}
+    .hero .tag{font-size:16px}
+    .hero-cta .btn{flex:1;justify-content:center;padding:0 14px}
+    .hero-price{margin-top:22px}.hero-specs{margin-top:24px}.hero-cta{margin-top:22px}
+    .dots{bottom:28px}
+    .lineup,.terrain,.td{padding:80px 0}.three,.config{padding:70px 0}
+    .info .hero-cta .btn{flex:1;justify-content:center}
+    .dealers{max-height:none;overflow:visible;padding:0}
+    .cities{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px 18px;padding:0 18px 4px;scrollbar-width:none}
+    .cities::-webkit-scrollbar{display:none}
+    .chip{flex:0 0 auto}
+    .dl{grid-template-columns:1fr;padding:18px}
+    .dl a{grid-row:auto;grid-column:auto;margin-top:6px}
+    form{padding:20px}
+    .sum{padding:22px}
+    .trim{padding:16px}
+    .viewer{aspect-ratio:4/3}
+    .dsk{display:none}.mob{display:inline}
     .tabs{gap:0}.tab{font-size:14px;padding:14px 12px;flex:1}
     .slide::after{background:linear-gradient(0deg,var(--bg) 0%,rgba(12,12,11,.78) 45%,rgba(12,12,11,.55) 100%)}
     .slide img{object-position:65% center}
@@ -247,10 +282,27 @@
     <div class="hdr-r">
       <a class="phone" href="tel:7007">7007<span>контакт-центр</span></a>
       <a class="btn primary" href="#drive">Тест-драйв</a>
-      <button class="burger" aria-label="Меню" onclick="location.hash='models'">☰</button>
+      <button class="burger" aria-label="Меню" id="burger"><i></i></button>
     </div>
   </div>
 </header>
+
+<div class="mmenu" id="mmenu">
+  <a class="l" href="#models">Модели <span>→</span></a>
+  <a class="l" href="#three">3D-шоурум <span>→</span></a>
+  <a class="l" href="#terrain">Бездорожье <span>→</span></a>
+  <a class="l" href="#config">Конфигуратор <span>→</span></a>
+  <a class="l" href="#drive">Дилеры <span>→</span></a>
+  <div class="mm-b">
+    <a class="btn primary" href="#drive">Записаться на тест-драйв</a>
+    <a class="btn" href="tel:7007">Позвонить 7007</a>
+  </div>
+</div>
+
+<div class="mbar">
+  <a class="btn" href="tel:7007">☎ 7007</a>
+  <a class="btn primary" href="#drive">Тест-драйв <span class="arr">→</span></a>
+</div>
 
 <!-- HERO -->
 <section class="hero" id="top">
@@ -265,7 +317,7 @@
       <p class="tag">Город в будни, горы на выходных. Рама, понижающая передача и блокировки — для дорог, которых нет на карте.</p>
       <div class="hero-specs"><div><b>220</b><span>л.с.</span></div><div><b>380</b><span>Нм</span></div><div><b>224</b><span>мм клиренс</span></div></div>
       <p class="hero-price">по акции от<b>18 990 500 ₸</b></p>
-      <div class="hero-cta"><a class="btn primary" href="#models" data-go="0">Подробнее <span class="arr">→</span></a><a class="btn" href="#drive">Записаться на тест-драйв</a></div>
+      <div class="hero-cta"><a class="btn primary" href="#models" data-go="0">Подробнее <span class="arr">→</span></a><a class="btn" href="#drive"><span class="dsk">Записаться на тест-драйв</span><span class="mob">Тест-драйв</span></a></div>
     </div>
     <div class="slide-copy">
       <div class="eyebrow">Премиальный внедорожник</div>
@@ -273,7 +325,7 @@
       <p class="tag">V6 с двойным турбонаддувом, салон на 5 или 7 мест и запас хода до 1000 км — дальние трассы без лишних остановок.</p>
       <div class="hero-specs"><div><b>354</b><span>л.с.</span></div><div><b>500</b><span>Нм</span></div><div><b>1000</b><span>км запас хода</span></div></div>
       <p class="hero-price">по акции от<b>25 844 700 ₸</b></p>
-      <div class="hero-cta"><a class="btn primary" href="#models" data-go="1">Подробнее <span class="arr">→</span></a><a class="btn" href="#drive">Записаться на тест-драйв</a></div>
+      <div class="hero-cta"><a class="btn primary" href="#models" data-go="1">Подробнее <span class="arr">→</span></a><a class="btn" href="#drive"><span class="dsk">Записаться на тест-драйв</span><span class="mob">Тест-драйв</span></a></div>
     </div>
     <div class="slide-copy">
       <div class="eyebrow">Гибрид Hi4-T</div>
@@ -281,7 +333,7 @@
       <p class="tag">Флагман: V6 и электромотор, 517 сил и 800 Нм. Разгон до сотни за 5,9 секунды на раме.</p>
       <div class="hero-specs"><div><b>517</b><span>л.с.</span></div><div><b>800</b><span>Нм</span></div><div><b>5,9</b><span>с до 100 км/ч</span></div></div>
       <p class="hero-price">от<b>50 000 000 ₸</b></p>
-      <div class="hero-cta"><a class="btn primary" href="#models" data-go="2">Подробнее <span class="arr">→</span></a><a class="btn" href="#drive">Записаться на тест-драйв</a></div>
+      <div class="hero-cta"><a class="btn primary" href="#models" data-go="2">Подробнее <span class="arr">→</span></a><a class="btn" href="#drive"><span class="dsk">Записаться на тест-драйв</span><span class="mob">Тест-драйв</span></a></div>
     </div>
   </div></div>
 
@@ -538,6 +590,11 @@ function setCity(c){
   fDealer.innerHTML = list.map(d=>`<option>${d.name}</option>`).join("");
 }
 setCity(cities[0]);
+const body=document.body;
+$("#burger").onclick=()=>body.classList.toggle("menu");
+document.querySelectorAll("#mmenu a").forEach(a=>a.addEventListener("click",()=>body.classList.remove("menu")));
+const mbar=document.querySelector(".mbar");
+addEventListener("scroll",()=>{ const d=$("#drive").getBoundingClientRect(); mbar.classList.toggle("show", scrollY>innerHeight*.6 && d.top>innerHeight*.5); },{passive:true});
 $("#form").onsubmit = e => { e.preventDefault(); $("#ok").style.display="block"; };
 
 /* reveal on scroll */
