@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coffee Boom — сеть кофеен с 2010 года</title>
+<meta name="description" content="130+ кофеен в 12+ городах. Свой кофе, своя кухня, свои десерты ручной работы — с 2010 года.">
+<meta name="theme-color" content="#1f1c1a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Literata:opsz,wght@7..72,300;7..72,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1f1c1a; --ink2:#2b2725; --paper:#f5f2ed; --card:#fff;
+  --muted:#7a736d; --line:#e2dcd4; --accent:#b0784a; --accent-d:#94603a;
+  --serif:"Literata",Georgia,serif; --sans:"Golos Text",system-ui,sans-serif;
+  --r:14px; --wrap:1200px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{font:16px/1.5 var(--sans);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:var(--serif);font-weight:300;line-height:1.08;letter-spacing:-.01em}
+h2{font-size:clamp(28px,3.6vw,44px)}
+.eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:12px}
+.lead{color:var(--muted);max-width:520px}
+section{padding:72px 0}
+.btn{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 22px;border-radius:999px;font-weight:500;font-size:15px;transition:.2s;border:1px solid transparent;cursor:pointer;white-space:nowrap}
+.btn-acc{background:var(--accent);color:#fff}.btn-acc:hover{background:var(--accent-d)}
+.btn-line{border-color:currentColor}.btn-line:hover{background:rgba(127,127,127,.12)}
+.btn-dark{background:var(--ink);color:#fff}.btn-dark:hover{background:#000}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(245,242,237,.86);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:28px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.02em}
+.logo b{display:grid;place-items:center;width:38px;height:38px;border:1.5px solid currentColor;font:500 18px var(--serif)}
+.nav ul{display:flex;gap:24px;list-style:none;font-size:15px;margin-left:auto}
+.nav ul a{color:var(--muted)}.nav ul a:hover{color:var(--ink)}
+.lang{display:flex;gap:2px;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px}
+.lang a{padding:4px 9px;border-radius:999px;color:var(--muted)}.lang a.on{background:var(--ink);color:#fff}
+.nav .btn{height:40px;padding:0 18px;font-size:14px}
+.burger{display:none;margin-left:auto;background:none;border:0;width:40px;height:40px;cursor:pointer}
+.burger span{display:block;width:22px;height:1.5px;background:var(--ink);margin:5px auto;transition:.2s}
+
+/* hero */
+.hero{padding:56px 0 40px}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.hero h1{font-size:clamp(40px,6vw,76px);margin-bottom:20px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .lead{font-size:18px;margin-bottom:28px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:44px;border-top:1px solid var(--line)}
+.stats div{padding:18px 12px 0 0}
+.stats b{display:block;font:300 clamp(28px,3vw,38px)/1 var(--serif);margin-bottom:6px}
+.stats span{font-size:13px;color:var(--muted);line-height:1.3;display:block}
+.mosaic{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:520px}
+.mosaic img{width:100%;height:100%;min-height:0;object-fit:cover;border-radius:var(--r)}
+.mosaic .col{display:grid;gap:12px;min-height:0;height:100%}
+.mosaic .col:first-child{grid-template-rows:1.4fr 1fr}
+.mosaic .col:last-child{grid-template-rows:1fr 1.4fr;margin-top:40px;height:calc(100% - 40px)}
+.ticker{border-block:1px solid var(--line);overflow:hidden;white-space:nowrap;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:14px 0}
+.ticker div{display:inline-block;animation:tick 50s linear infinite}
+.ticker i{font-style:normal;margin:0 18px;color:var(--accent)}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* formats */
+.head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:32px;flex-wrap:wrap}
+.formats{display:grid;grid-template-columns:1fr 1fr 0.7fr;gap:16px}
+.fmt{position:relative;border-radius:var(--r);overflow:hidden;min-height:380px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:26px}
+.fmt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.fmt:hover img{transform:scale(1.04)}
+.fmt::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(20,16,14,.88))}
+.fmt>*:not(img){position:relative;z-index:1}
+.fmt h3{font-size:26px;margin-bottom:8px}
+.fmt p{font-size:14px;opacity:.82;max-width:380px}
+.tag{display:inline-block;align-self:flex-start;font-size:12px;padding:4px 10px;border:1px solid rgba(255,255,255,.5);border-radius:999px;margin-bottom:12px}
+.fmt.solo{background:var(--ink2);justify-content:space-between}
+.fmt.solo::after{display:none}
+.fmt.solo .big{font:300 56px/1 var(--serif);color:var(--accent)}
+
+/* own production */
+.own{background:var(--ink);color:#f3eee8}
+.own .lead{color:#a9a199}
+.own h2 em{font-style:normal;color:var(--accent)}
+.own-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tile{background:var(--ink2);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.tile img{height:210px;width:100%;object-fit:cover}
+.tile .in{padding:22px 22px 24px;display:flex;flex-direction:column;gap:10px;flex:1}
+.tile .num{font:300 40px/1 var(--serif);color:var(--accent)}
+.tile h3{font-size:22px}
+.tile p{font-size:14px;color:#a9a199}
+.steps{list-style:none;counter-reset:s;margin-top:auto;padding-top:8px;display:grid;gap:6px}
+.steps li{counter-increment:s;font-size:13px;display:flex;gap:10px;color:#d6cfc7}
+.steps li::before{content:"0" counter(s);color:var(--accent);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px}
+.chips span{font-size:12px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.07);color:#d6cfc7}
+
+/* loyalty */
+.loy-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:start}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.lvl{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.lvl small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.lvl b{display:block;font:300 44px/1.1 var(--serif);margin:8px 0 2px}
+.lvl strong{display:block;font-size:14px;font-weight:600}
+.lvl p{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.35}
+.lvl.top{background:var(--ink);color:#fff;border-color:var(--ink)}.lvl.top b{color:var(--accent)}.lvl.top p,.lvl.top small{color:#a9a199}
+.how{list-style:none;counter-reset:h;display:grid;grid-template-columns:1fr 1fr;gap:10px 24px}
+.how li{counter-increment:h;display:flex;gap:12px;font-size:14px;padding:12px 0;border-top:1px solid var(--line)}
+.how li::before{content:counter(h);flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:600}
+.badge-1{display:inline-block;font:500 15px var(--sans);padding:8px 14px;border-radius:999px;background:#efe4d8;color:var(--accent-d);margin:18px 0 24px}
+.stores{display:flex;gap:10px;flex-wrap:wrap}
+.store{display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;border-radius:12px;padding:9px 16px 9px 12px;font-size:11px;line-height:1.15}
+.store b{display:block;font-size:16px;font-weight:500}
+.store svg{width:22px;height:22px;fill:#fff}
+
+/* franchise */
+.fr{background:#ebe4da}
+.fr-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.fr-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fr-photos img{border-radius:var(--r);aspect-ratio:3/4;object-fit:cover;width:100%}
+.fr-photos img:nth-child(2){margin-top:28px}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}
+.kpi div{background:var(--paper);border-radius:12px;padding:16px}
+.kpi b{display:block;font:300 clamp(20px,2.2vw,28px)/1.1 var(--serif);white-space:nowrap}
+.kpi span{font-size:12.5px;color:var(--muted);line-height:1.3;display:block;margin-top:4px}
+.ticks{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;margin-bottom:28px;font-size:14px}
+.ticks li{padding-left:24px;position:relative}
+.ticks li::before{content:"";position:absolute;left:0;top:5px;width:12px;height:7px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
+
+/* find */
+.find{display:grid;grid-template-columns:1fr 1.2fr;gap:40px;align-items:center}
+.cities{display:flex;flex-wrap:wrap;gap:8px}
+.cities button{font:inherit;font-size:14px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;transition:.15s}
+.cities button:hover{border-color:var(--ink)}
+.cities button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.find-act{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;align-items:center}
+.find-act select{font:inherit;height:48px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+
+/* journal */
+.journal{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.post{padding:22px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);transition:.2s;display:flex;flex-direction:column;gap:10px}
+.post:hover{border-color:var(--ink);transform:translateY(-2px)}
+.post small{font-size:12px;color:var(--muted)}
+.post h3{font-size:21px}
+.post span{margin-top:auto;font-size:14px;color:var(--accent);font-weight:500}
+
+/* footer */
+footer{background:var(--ink);color:#bdb5ad;padding:56px 0 28px;font-size:14px}
+.f-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px}
+footer .logo{color:#fff;margin-bottom:16px}
+footer h4{color:#fff;font-weight:500;margin-bottom:12px;font-size:14px}
+footer ul{list-style:none;display:grid;gap:8px}
+footer a:hover{color:#fff}
+.tel{display:block;color:#fff;font:300 22px var(--serif);margin-bottom:4px}
+.f-bot{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #3a3532;margin-top:40px;padding-top:20px;font-size:13px;flex-wrap:wrap}
+.soc{display:flex;gap:16px}
+
+/* mobile */
+@media (max-width:960px){
+  .nav ul,.nav .lang,.nav .btn{display:none}
+  .burger{display:block}
+  .nav.open{flex-wrap:wrap;height:auto;padding-bottom:16px}
+  .nav.open ul{display:flex;flex-direction:column;width:100%;gap:14px;margin:8px 0 0;font-size:17px}
+  .nav.open .lang{display:flex}
+  .nav.open .btn{display:inline-flex}
+  .hero-grid,.loy-grid,.fr-grid,.find{grid-template-columns:1fr;gap:32px}
+  .mosaic{height:300px;grid-template-columns:repeat(4,1fr)}
+  .mosaic .col{display:contents}
+  .mosaic img{grid-row:1}
+  .mosaic .col:last-child{margin:0;height:auto}
+  .formats{grid-template-columns:1fr 1fr}
+  .fmt.solo{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:20px}
+  .own-grid{grid-template-columns:1fr}
+  .tile{flex-direction:row}
+  .tile img{width:38%;height:auto}
+  .journal{grid-template-columns:1fr}
+  .f-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:600px){
+  section{padding:52px 0}
+  .wrap{padding:0 18px}
+  .hero{padding-top:32px}
+  .stats{grid-template-columns:1fr 1fr;row-gap:8px}
+  .mosaic{height:200px;grid-template-columns:repeat(4,1fr);gap:6px}
+  .mosaic img{border-radius:10px}
+  .formats{grid-template-columns:1fr}
+  .fmt{min-height:300px}
+  .fmt.solo{flex-direction:column;align-items:flex-start}
+  .tile{flex-direction:column}
+  .tile img{width:100%;height:170px}
+  .levels{grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .lvl{padding:14px 10px}.lvl b{font-size:30px}.lvl p{display:none}.lvl strong{font-size:12px}
+  .how,.ticks{grid-template-columns:1fr}
+  .kpi{gap:6px}.kpi div{padding:12px 10px}.kpi b{font-size:22px}
+  .fr-photos{display:none}
+  .f-grid{grid-template-columns:1fr}
+  .btn{height:46px}
+}
+@media (prefers-reduced-motion:reduce){.ticker div{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="wrap nav" id="nav">
+    <a href="#" class="logo"><b>CB</b>Coffee Boom</a>
+    <ul>
+      <li><a href="#formats">Форматы</a></li>
+      <li><a href="#own">Производство</a></li>
+      <li><a href="#loyalty">Бонусы</a></li>
+      <li><a href="#franchise">Франшиза</a></li>
+      <li><a href="#journal">Журнал</a></li>
+    </ul>
+    <div class="lang"><a href="#" class="on">РУ</a><a href="#">ҚЗ</a><a href="#">EN</a></div>
+    <a href="#find" class="btn btn-dark">Найти кофейню</a>
+    <button class="burger" aria-label="Меню" onclick="document.getElementById('nav').classList.toggle('open')"><span></span><span></span><span></span></button>
+  </nav>
+</header>
+
+<main>
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Сеть кофеен · с 2010 года</div>
+      <h1>Место, где становятся <em>друзьями</em></h1>
+      <p class="lead">Свой кофе, своя кухня и десерты ручной работы — и атмосфера, в которую хочется возвращаться.</p>
+      <div class="cta">
+        <a href="#find" class="btn btn-acc">Найти кофейню рядом →</a>
+        <a href="#loyalty" class="btn btn-line">Кешбэк до 10%</a>
+      </div>
+      <div class="stats">
+        <div><b>130+</b><span>кофеен</span></div>
+        <div><b>12+</b><span>городов в 3 странах</span></div>
+        <div><b>5 000+</b><span>гостей каждый день</span></div>
+        <div><b>60+</b><span>десертов своего производства</span></div>
+      </div>
+    </div>
+    <div class="mosaic">
+      <div class="col"><img src="img/hero1.webp" alt="Гости в кофейне Coffee Boom"><img src="img/hero2.webp" alt="Кофе и десерты"></div>
+      <div class="col"><img src="img/hero3.webp" alt="Зал кофейни"><img src="img/hero4.webp" alt="Бариста за работой"></div>
+    </div>
+  </div>
+</section>
+
+<div class="ticker" aria-label="Города">
+  <div id="tick"></div>
+</div>
+
+<!-- FORMATS -->
+<section id="formats">
+  <div class="wrap">
+    <div class="head">
+      <div><div class="eyebrow">Форматы</div><h2>Кофейня для каждого</h2></div>
+      <p class="lead">Спешите на работу или хотите провести вечер с друзьями — выберите свой формат.</p>
+    </div>
+    <div class="formats">
+      <a href="#find" class="fmt">
+        <img src="img/fmt-since.webp" alt="Coffee Boom Since 2010" loading="lazy">
+        <span class="tag">130+ кофеен</span>
+        <h3>CB Since 2010</h3>
+        <p>Классическая Coffee Boom: свой кофе, своя кухня, свои десерты. Одна из кофеен наверняка рядом с вами.</p>
+      </a>
+      <a href="#find" class="fmt">
+        <img src="img/fmt-roasters.webp" alt="Coffee Boom Roasters &amp; Bakery" loading="lazy">
+        <span class="tag">Новый формат</span>
+        <h3>CB Roasters &amp; Bakery</h3>
+        <p>Обжарка зерна каждый день в 12:00 и выпечка прямо при вас. Coffee, food, vibe.</p>
+      </a>
+      <a href="#find" class="fmt solo">
+        <div class="big">to go</div>
+        <div>
+          <span class="tag">Express</span>
+          <h3>CB Express</h3>
+          <p>Кофе с собой — быстро, по пути и с тем же вкусом.</p>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- OWN PRODUCTION -->
+<section class="own" id="own">
+  <div class="wrap">
+    <div class="head">
+      <div><div class="eyebrow">Всё своё</div><h2>Обжариваем, печём и готовим<br><em>каждый день</em></h2></div>
+      <p class="lead">Потому что настоящий вкус не бывает вчерашним. От зерна и рецептуры до витрины — 100% своё.</p>
+    </div>
+    <div class="own-grid">
+      <article class="tile">
+        <img src="img/coffee.webp" alt="Зелёное кофейное зерно" loading="lazy">
+        <div class="in">
+          <div class="num">12:00</div>
+          <h3>Своя обжарка</h3>
+          <p>Собственный ростер и контроль каждого этапа — кофе попадает в чашку максимально свежим. Зерно можно купить домой.</p>
+          <ol class="steps"><li>Отбираем зелёное зерно напрямую</li><li>Обжариваем под контролем</li><li>Фасуем — свежесть в каждой пачке</li><li>В кофейни и к вам домой</li></ol>
+        </div>
+      </article>
+      <article class="tile">
+        <img src="img/dessert.webp" alt="Десерт Лаборатории сладостей" loading="lazy">
+        <div class="in">
+          <div class="num">60+</div>
+          <h3>Лаборатория сладостей</h3>
+          <p>Десерты ручной работы по рецептам со всего мира, адаптированным под вкусы наших гостей.</p>
+          <div class="chips"><span>Торты</span><span>Пирожные</span><span>Конфеты</span><span>Авторские десерты</span></div>
+        </div>
+      </article>
+      <article class="tile">
+        <img src="img/factory.webp" alt="Фабрика кухни Coffee Boom" loading="lazy">
+        <div class="in">
+          <div class="num">с 2015</div>
+          <h3>Фабрика кухни</h3>
+          <p>Никаких полуфабрикатов: свежая выпечка и продукция для кухни из продуктов, которые мы выбираем сами.</p>
+          <div class="chips"><span>Хлеб и выпечка</span><span>Кухня</span><span>Единый стандарт в 12+ городах</span></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- LOYALTY -->
+<section id="loyalty">
+  <div class="wrap loy-grid">
+    <div>
+      <div class="eyebrow">Программа лояльности</div>
+      <h2>Чем чаще заходите — тем больше получаете</h2>
+      <div class="badge-1">1 балл = 1 тенге · оплата баллами до 20% чека</div>
+      <div class="stores">
+        <a class="store" href="#"><svg viewBox="0 0 24 24"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg><span>Загрузите в<b>App Store</b></span></a>
+        <a class="store" href="#"><svg viewBox="0 0 24 24"><path d="M3.6 1.8 13.4 12l-9.8 10.2c-.4-.2-.6-.7-.6-1.2V3c0-.5.2-1 .6-1.2zm11 11.4 2.6 2.7-11.3 6.4 8.7-9.1zm3.9-3.1 2.4 1.4c.8.5.8 1.7 0 2.2l-2.4 1.4-2.8-2.9 2.8-2.1zM5.9 1.7l11.3 6.4-2.6 2.7-8.7-9.1z"/></svg><span>Доступно в<b>Google Play</b></span></a>
+      </div>
+    </div>
+    <div>
+      <div class="levels">
+        <div class="lvl"><small>Уровень 1</small><b>5%</b><strong>Постоянный гость</strong><p>Сразу после регистрации в приложении</p></div>
+        <div class="lvl"><small>Уровень 2</small><b>7%</b><strong>Друг Coffee Boom</strong><p>50 визитов за год</p></div>
+        <div class="lvl top"><small>Уровень 3</small><b>10%</b><strong>Завсегдатай</strong><p>70 визитов — максимальный кешбэк</p></div>
+      </div>
+      <ol class="how">
+        <li>Скачайте приложение и зарегистрируйтесь — бесплатно</li>
+        <li>Получайте баллы с каждого заказа от 2 500 ₸</li>
+        <li>Оплачивайте баллами до 20% от счёта</li>
+        <li>Заходите чаще — растёт уровень и кешбэк</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- FRANCHISE -->
+<section class="fr" id="franchise">
+  <div class="wrap fr-grid">
+    <div>
+      <div class="eyebrow">Франшиза</div>
+      <h2>Больше, чем франшиза</h2>
+      <div class="kpi">
+        <div><b>от 18 млн ₸</b><span>инвестиции в кофейню 200–400 м²</span></div>
+        <div><b>18–22 мес</b><span>окупаемость по данным партнёров</span></div>
+        <div><b>6</b><span>проектов запускаем прямо сейчас</span></div>
+      </div>
+      <ul class="ticks">
+        <li>Бизнес-модель, проверенная с 2010 года</li>
+        <li>Обучение команды по нашим стандартам</li>
+        <li>Помощь от выбора локации до первого дня</li>
+        <li>Поддержка на всех этапах, не только на старте</li>
+      </ul>
+      <div class="cta" style="display:flex;gap:12px;flex-wrap:wrap">
+        <a href="mailto:hello@coffeeboom.kz?subject=Франшиза%20Coffee%20Boom" class="btn btn-dark">Получить расчёт для своего города</a>
+        <a href="tel:+77073130202" class="btn btn-line">Позвонить</a>
+      </div>
+    </div>
+    <div class="fr-photos">
+      <img src="img/fr1.webp" alt="Интерьер кофейни" loading="lazy">
+      <img src="img/fr2.webp" alt="Интерьер кофейни" loading="lazy">
+      <img src="img/fr3.webp" alt="Интерьер кофейни" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<!-- FIND -->
+<section id="find">
+  <div class="wrap find">
+    <div>
+      <div class="eyebrow">Кофейни на карте</div>
+      <h2>Найдите свою кофейню</h2>
+      <p class="lead" style="margin-top:12px">Выберите город — откроем все кофейни Coffee Boom на карте с маршрутом.</p>
+    </div>
+    <div>
+      <div class="cities" id="cities"></div>
+      <div class="find-act">
+        <select id="fmt" aria-label="Формат">
+          <option value="">Все форматы</option>
+          <option value="Since 2010">Since 2010</option>
+          <option value="Roasters Bakery">Roasters &amp; Bakery</option>
+          <option value="Express">Express</option>
+        </select>
+        <a class="btn btn-acc" id="mapBtn" target="_blank" rel="noopener">Показать на карте →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- JOURNAL -->
+<section id="journal" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <div><div class="eyebrow">Журнал</div><h2>Истории, люди, кофе</h2></div>
+      <a href="#" class="btn btn-line">Все статьи</a>
+    </div>
+    <div class="journal">
+      <a href="#" class="post"><small>Редакция Coffee Boom</small><h3>Распространение кофе в мире</h3><span>Читать →</span></a>
+      <a href="#" class="post"><small>Редакция Coffee Boom</small><h3>Как люди учились готовить кофе</h3><span>Читать →</span></a>
+      <a href="#" class="post"><small>Редакция Coffee Boom</small><h3>Легенды открытия кофе</h3><span>Читать →</span></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="f-grid">
+      <div>
+        <a href="#" class="logo"><b>CB</b>Coffee Boom</a>
+        <a class="tel" href="tel:+77073130202">+7 707 313-02-02</a>
+        <a class="tel" href="tel:+77020009959">+7 702 000-99-59</a>
+        <a href="mailto:hello@coffeeboom.kz">hello@coffeeboom.kz</a>
+      </div>
+      <div><h4>Компания</h4><ul><li><a href="#">О нас</a></li><li><a href="#formats">Форматы</a></li><li><a href="#own">Обжарка</a></li><li><a href="#own">Фабрика кухни</a></li><li><a href="#">Вакансии</a></li></ul></div>
+      <div><h4>Гостям</h4><ul><li><a href="#loyalty">Программа лояльности</a></li><li><a href="#find">Кофейни на карте</a></li><li><a href="#journal">Журнал</a></li><li><a href="#">Контакты</a></li></ul></div>
+      <div><h4>Партнёрам</h4><ul><li><a href="#franchise">Франшиза</a></li><li><a href="#">Поставщикам</a></li><li><a href="#">Предложить помещение</a></li><li><a href="#">Рекламодателям</a></li></ul></div>
+    </div>
+    <div class="f-bot">
+      <span>© 2010–2026 Coffee Boom</span>
+      <div class="soc"><a href="#">Instagram</a><a href="#">TikTok</a><a href="#">Threads</a><a href="#">YouTube</a></div>
+      <a href="#">Политика конфиденциальности</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+const cities=["Астана","Алматы","Атырау","Шымкент","Актау","Караганда","Павлодар","Усть-Каменогорск","Актобе","Кокшетау","Костанай","Кызылорда","Боровое","Жезказган","Москва","Петропавловск","Семей","Темиртау","Туркестан","Щучинск","Экибастуз"];
+const t=cities.map(c=>c+"<i>●</i>").join("");
+document.getElementById("tick").innerHTML=t+t;
+
+let city="Астана";
+const box=document.getElementById("cities"),fmt=document.getElementById("fmt"),btn=document.getElementById("mapBtn");
+function upd(){
+  const q=encodeURIComponent(("Coffee Boom "+(fmt.value||"")+" "+city).replace(/\s+/g," ").trim());
+  btn.href="https://2gis.kz/search/"+q;
+  [...box.children].forEach(b=>b.classList.toggle("on",b.textContent===city));
+}
+cities.forEach(c=>{const b=document.createElement("button");b.textContent=c;b.onclick=()=>{city=c;upd()};box.appendChild(b)});
+fmt.onchange=upd;upd();
+document.querySelectorAll("#nav ul a").forEach(a=>a.onclick=()=>document.getElementById("nav").classList.remove("open"));
+</script>
+</body>
+</html>
