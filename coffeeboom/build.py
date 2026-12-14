@@ -10,9 +10,10 @@ def img(m):
     return 'src="data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()+'"'
 s=re.sub(r'src="img/([^"]+)"',img,s)
 s=s.replace(' loading="lazy"','')
-for js in ['three.min.js','fx.js']:
-    code=open(src+'js/'+js,encoding='utf-8').read().replace('</script','<\\/script')
-    s=s.replace(f'<script src="js/{js}"></script>',f'<script>{code}</script>')
+def inline_js(m):
+    code=open(src+'js/'+m.group(1),encoding='utf-8').read().replace('</script','<\\/script')
+    return '<script>'+code+'</script>'
+s=re.sub(r'<script src="js/([^"]+)"></script>',lambda m: inline_js(m),s)
 assert 'src="img/' not in s and 'src="js/' not in s
 open(src+'coffeeboom.html','w',encoding='utf-8').write(s)
 print(len(s)//1024,'KB')

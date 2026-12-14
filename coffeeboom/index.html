@@ -131,15 +131,39 @@ header{position:sticky;top:0;z-index:20;background:rgba(245,242,237,.86);backdro
 .ticks li{padding-left:24px;position:relative}
 .ticks li::before{content:"";position:absolute;left:0;top:5px;width:12px;height:7px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
 
-/* find */
-.find{display:grid;grid-template-columns:1fr 1.2fr;gap:40px;align-items:center}
-.cities{display:flex;flex-wrap:wrap;gap:8px}
-.cities button{font:inherit;font-size:14px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;transition:.15s}
-.cities button:hover{border-color:var(--ink)}
-.cities button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* find: 3D-карта */
+.map-wrap{display:grid;grid-template-columns:1fr 340px;gap:16px}
+.map3d{position:relative;height:540px;border-radius:20px;overflow:hidden;cursor:grab;touch-action:pan-y;
+  background:radial-gradient(70% 60% at 50% 45%,rgba(176,120,74,.22),transparent 70%),radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.2px) 0 0/18px 18px,#17120f;box-shadow:0 40px 80px -40px rgba(30,15,5,.6)}
+.map3d.drag{cursor:grabbing}
+.map3d canvas{position:absolute;inset:0;width:100%;height:100%}
+.map-labels{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;transform:translate(-50%,-100%);display:flex;align-items:center;gap:6px;padding:4px 9px 4px 5px;border-radius:999px;border:1px solid rgba(233,185,138,.35);background:rgba(23,18,15,.78);color:#f3e6d8;font:500 12px var(--sans);white-space:nowrap;cursor:pointer;backdrop-filter:blur(6px);transition:background .2s,border-color .2s,opacity .4s;opacity:0}
+.pin.show{opacity:1}
+.pin.big{z-index:1}
+.pin b{display:grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--accent);color:#fff;font-size:11px}
+.pin .nm{display:none}
+.pin.big .nm,.pin:hover .nm,.pin.on .nm,.pin:focus-visible .nm{display:inline}
+.pin:hover,.pin.on{background:rgba(176,120,74,.95);border-color:#f3c99c;z-index:2}
+.pin.on b{background:#fff;color:var(--accent-d)}
+.map-moscow{position:absolute;left:14px;top:14px;font:500 12px var(--sans);color:#f3e6d8;background:rgba(255,255,255,.06);border:1px dashed rgba(233,185,138,.4);border-radius:999px;padding:6px 12px;cursor:pointer}
+.map-moscow.on{background:var(--accent);border-style:solid}
+.map-hint{position:absolute;right:16px;bottom:14px;font-size:12px;color:rgba(243,230,216,.5);pointer-events:none}
+.map-panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px;min-height:0;height:540px}
+.mp-sel select{width:100%;font:300 28px/1.2 var(--serif);border:0;background:transparent;padding:0;cursor:pointer;color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.mp-count{color:var(--muted);font-size:14px;margin-top:-8px}
+.mp-fmt{display:flex;flex-wrap:wrap;gap:6px}
+.mp-fmt button{font:inherit;font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--paper);cursor:pointer}
+.mp-fmt button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.mp-list{list-style:none;overflow:auto;flex:1;min-height:0;margin:0 -6px;padding:0 6px;display:grid;gap:2px;align-content:start;scrollbar-width:thin}
+.mp-list a{display:block;padding:10px 10px;border-radius:12px;transition:background .15s}
+.mp-list a:hover{background:var(--paper)}
+.mp-list b{display:block;font-weight:500;font-size:14px}
+.mp-list span{display:block;font-size:12.5px;color:var(--muted);line-height:1.35}
+.mp-list em{font-style:normal;font-size:11px;color:var(--accent);font-weight:600;letter-spacing:.04em}
+.mp-btn{justify-content:center}
 .find-act{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;align-items:center}
-.find-act select{font:inherit;height:48px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
-
 /* journal */
 .journal{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .post{padding:22px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);transition:.2s;display:flex;flex-direction:column;gap:10px}
@@ -178,6 +202,13 @@ footer a:hover{color:#fff}
   .tile{flex-direction:row}
   .tile img{width:38%;height:auto}
   .journal{grid-template-columns:1fr}
+  .map-wrap{grid-template-columns:1fr}
+  .map3d{height:330px}
+  .pin.tiny:not(.on){display:none}
+  .pin{font-size:11px}
+  .map-hint{display:none}
+  .map-panel{height:auto;max-height:520px}
+  .mp-list{max-height:260px}
   .f-grid{grid-template-columns:1fr 1fr}
 }
 @media (max-width:600px){
@@ -215,6 +246,22 @@ footer a:hover{color:#fff}
 @keyframes spin360{to{transform:rotate(1turn)}}
 footer{background:radial-gradient(50% 120% at 50% 0%,rgba(176,120,74,.18),transparent 70%),var(--ink)}
 
+
+/* ===== логотип из зёрен ===== */
+.logo-stage{position:relative;z-index:1;height:540px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.stage-hint{position:absolute;left:0;right:0;bottom:-6px;text-align:center;font-size:12.5px;color:var(--muted);letter-spacing:.02em;pointer-events:none;animation:hintIn 1s 3s both}
+.stage-hint .m{display:none}
+@keyframes hintIn{from{opacity:0;transform:translateY(6px)}}
+.photo-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding-top:28px;perspective:1100px}
+.photo-strip img{width:100%;height:230px;object-fit:cover;border-radius:var(--r);box-shadow:0 24px 50px -30px rgba(60,30,10,.5)}
+@media (max-width:960px){
+  .logo-stage{height:340px;margin-top:-8px}
+  .stage-hint .d{display:none}.stage-hint .m{display:inline}
+  .photo-strip{grid-template-columns:repeat(4,72%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
+  .photo-strip::-webkit-scrollbar{display:none}
+  .photo-strip img{height:200px;scroll-snap-align:start}
+}
+
 /* ===== 3D-сцена в первом экране ===== */
 #beans{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
 .hero-text{position:relative;z-index:3}
@@ -224,7 +271,7 @@ footer{background:radial-gradient(50% 120% at 50% 0%,rgba(176,120,74,.18),transp
 .mosaic img{box-shadow:0 30px 60px -25px rgba(60,30,10,.45)}
 
 /* ===== наклон карточек ===== */
-.formats,.own-grid,.levels,.journal,.kpi,.how,.ticks,.fr-photos,.stats,.find{perspective:1100px}
+.formats,.own-grid,.levels,.journal,.kpi,.how,.ticks,.fr-photos,.stats,.map-wrap{perspective:1400px}
 [data-tilt]{position:relative;overflow:hidden;transition:transform .25s ease-out,box-shadow .3s;will-change:transform}
 [data-tilt]:hover{box-shadow:0 30px 60px -28px rgba(40,20,8,.5)}
 [data-tilt]::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;opacity:0;transition:opacity .3s;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.4),transparent 50%);mix-blend-mode:soft-light}
@@ -237,6 +284,36 @@ footer{background:radial-gradient(50% 120% at 50% 0%,rgba(176,120,74,.18),transp
   transition-delay:var(--dl,0s),var(--dl,0s),var(--dl,0s),0s,0s;
   transition-timing-function:ease,cubic-bezier(.2,.75,.2,1),cubic-bezier(.2,.75,.2,1),ease-out,ease}
 .js .rv.in{opacity:1;translate:0 0;rotate:x 0deg}
+
+
+/* ===== калькулятор кешбэка ===== */
+.calc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 20px 16px;margin-bottom:22px;box-shadow:0 24px 50px -36px rgba(60,30,10,.45)}
+.calc-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.calc-head b{font:500 18px var(--serif)}.calc-head span{font-size:12.5px;color:var(--muted)}
+.calc-row{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--muted);margin-top:6px}
+.calc-row output{font:500 17px var(--sans);color:var(--ink)}
+.calc input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer;--p:30%}
+.calc input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--accent) var(--p),#e9e1d7 var(--p))}
+.calc input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--accent) var(--p),#e9e1d7 var(--p))}
+.calc input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;border:2px solid var(--accent);box-shadow:0 4px 12px rgba(120,60,20,.3);transition:transform .15s}
+.calc input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--accent)}
+.calc input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
+.calc input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:8px}
+.calc-res{display:grid;grid-template-columns:1.3fr 1fr 1.2fr;gap:8px;margin-top:10px}
+.calc-res>div{background:var(--paper);border-radius:12px;padding:12px}
+.calc-res small{display:block;font-size:11.5px;color:var(--muted);line-height:1.25;margin-bottom:4px}
+.calc-res b{font:300 22px/1.1 var(--serif);white-space:nowrap}
+.calc-res .big{background:var(--ink);color:#fff}.calc-res .big small{color:#bfb2a5}.calc-res .big b{color:#f0bf8e;font-size:26px}
+.calc-note{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.4}
+.calc-note.warn{color:var(--accent-d);font-weight:500}
+.lvl{transition:transform .35s,box-shadow .35s,border-color .35s,outline-color .35s;outline:2px solid transparent;outline-offset:-2px}
+.lvl.cur{outline-color:var(--accent);box-shadow:0 18px 40px -24px rgba(176,120,74,.8)}
+/* цвет бонусной карты по уровню */
+.card3d.l1 .c3{background:radial-gradient(120% 90% at 100% 0%,rgba(255,214,170,.5),transparent 55%),linear-gradient(135deg,#9a6440,#4e2d1a)}
+.card3d.l2 .c3{background:radial-gradient(120% 90% at 100% 0%,rgba(255,240,200,.6),transparent 55%),linear-gradient(135deg,#b8904f,#5a3f1c)}
+.card3d.l1 .c3-mid,.card3d.l2 .c3-mid{color:#fff3e4}
+.c3{transition:background .6s}
+@media (max-width:600px){.calc-res{grid-template-columns:1fr 1fr}.calc-res .big{grid-column:1/-1}}
 
 /* ===== 3D бонусная карта ===== */
 .card3d{perspective:1100px;width:min(340px,100%);aspect-ratio:1.586;margin-top:36px;position:relative;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;--sh:0;--sw:1}
@@ -308,15 +385,20 @@ footer{background:radial-gradient(50% 120% at 50% 0%,rgba(176,120,74,.18),transp
         <div><b>60+</b><span>десертов своего производства</span></div>
       </div>
     </div>
-    <div class="mosaic">
-      <div class="col"><img src="img/hero1.webp" alt="Гости в кофейне Coffee Boom"><img src="img/hero2.webp" alt="Кофе и десерты"></div>
-      <div class="col"><img src="img/hero3.webp" alt="Зал кофейни"><img src="img/hero4.webp" alt="Бариста за работой"></div>
+    <div class="logo-stage" id="logoStage" role="img" aria-label="Логотип Coffee Boom, собранный из кофейных зёрен">
+      <span class="stage-hint"><span class="d">Наведите курсор — зёрна расступятся. Кликните — разлетятся</span><span class="m">Коснитесь логотипа — зёрна разлетятся</span></span>
     </div>
   </div>
 </section>
 
 <div class="ticker" aria-label="Города">
   <div id="tick"></div>
+</div>
+<div class="wrap photo-strip">
+  <img src="img/hero1.webp" alt="Гости в кофейне Coffee Boom" loading="lazy">
+  <img src="img/hero2.webp" alt="Кофе и десерты" loading="lazy">
+  <img src="img/hero3.webp" alt="Зал кофейни" loading="lazy">
+  <img src="img/hero4.webp" alt="Бариста за работой" loading="lazy">
 </div>
 
 <!-- FORMATS -->
@@ -405,8 +487,8 @@ footer{background:radial-gradient(50% 120% at 50% 0%,rgba(176,120,74,.18),transp
         <div class="c3-in">
           <div class="c3 front">
             <div class="c3-top"><b>CB</b>Coffee Boom</div>
-            <div class="c3-mid">10<small>%</small></div>
-            <div class="c3-bot"><span>Завсегдатай</span><span>Since 2010</span></div>
+            <div class="c3-mid"><span id="cardPct">10</span><small>%</small></div>
+            <div class="c3-bot"><span id="cardLvl">Завсегдатай</span><span>Since 2010</span></div>
           </div>
           <i class="edge" style="--z:-3px"></i><i class="edge" style="--z:-2px"></i><i class="edge" style="--z:-1px"></i><i class="edge" style="--z:0px"></i><i class="edge" style="--z:1px"></i><i class="edge" style="--z:2px"></i><i class="edge" style="--z:3px"></i>
           <div class="c3 back"><div class="strip"></div><p>1 балл = 1 ₸</p><span>Оплата баллами до 20% чека</span></div>
@@ -416,9 +498,22 @@ footer{background:radial-gradient(50% 120% at 50% 0%,rgba(176,120,74,.18),transp
     </div>
     <div>
       <div class="levels">
-        <div class="lvl"><small>Уровень 1</small><b>5%</b><strong>Постоянный гость</strong><p>Сразу после регистрации в приложении</p></div>
-        <div class="lvl"><small>Уровень 2</small><b>7%</b><strong>Друг Coffee Boom</strong><p>50 визитов за год</p></div>
-        <div class="lvl top"><small>Уровень 3</small><b>10%</b><strong>Завсегдатай</strong><p>70 визитов — максимальный кешбэк</p></div>
+        <div class="lvl" data-l="1"><small>Уровень 1</small><b>5%</b><strong>Постоянный гость</strong><p>Сразу после регистрации в приложении</p></div>
+        <div class="lvl" data-l="2"><small>Уровень 2</small><b>7%</b><strong>Друг Coffee Boom</strong><p>50 визитов за год</p></div>
+        <div class="lvl top" data-l="3"><small>Уровень 3</small><b>10%</b><strong>Завсегдатай</strong><p>70 визитов — максимальный кешбэк</p></div>
+      </div>
+      <div class="calc" id="calc">
+        <div class="calc-head"><b>Калькулятор кешбэка</b><span>Сколько вернётся баллами</span></div>
+        <div class="calc-row"><label for="cVisits">Захожу в неделю</label><output id="oVisits" for="cVisits"></output></div>
+        <input type="range" id="cVisits" min="1" max="14" step="1" value="3">
+        <div class="calc-row"><label for="cCheck">Средний чек</label><output id="oCheck" for="cCheck"></output></div>
+        <input type="range" id="cCheck" min="1000" max="10000" step="250" value="3500">
+        <div class="calc-res">
+          <div class="big"><small>Вернётся за год</small><b id="rYear">0 ₸</b></div>
+          <div><small>В месяц</small><b id="rMonth">0 ₸</b></div>
+          <div><small>Уровень к концу года</small><b id="rLevel">—</b></div>
+        </div>
+        <p class="calc-note" id="cNote"></p>
       </div>
       <ol class="how">
         <li>Скачайте приложение и зарегистрируйтесь — бесплатно</li>
@@ -462,23 +557,25 @@ footer{background:radial-gradient(50% 120% at 50% 0%,rgba(176,120,74,.18),transp
 
 <!-- FIND -->
 <section id="find">
-  <div class="wrap find">
-    <div>
-      <div class="eyebrow">Кофейни на карте</div>
-      <h2>Найдите свою кофейню</h2>
-      <p class="lead" style="margin-top:12px">Выберите город — откроем все кофейни Coffee Boom на карте с маршрутом.</p>
+  <div class="wrap">
+    <div class="head">
+      <div><div class="eyebrow">Кофейни на карте</div><h2 id="mapTitle">Найдите свою кофейню</h2></div>
+      <p class="lead">Высота столбика — сколько кофеен в городе. Крутите карту и выбирайте город.</p>
     </div>
-    <div>
-      <div class="cities" id="cities"></div>
-      <div class="find-act">
-        <select id="fmt" aria-label="Формат">
-          <option value="">Все форматы</option>
-          <option value="Since 2010">Since 2010</option>
-          <option value="Roasters Bakery">Roasters &amp; Bakery</option>
-          <option value="Express">Express</option>
-        </select>
-        <a class="btn btn-acc" id="mapBtn" target="_blank" rel="noopener">Показать на карте →</a>
+    <div class="map-wrap">
+      <div class="map3d" id="map3d">
+        <canvas id="mapCanvas" aria-hidden="true"></canvas>
+        <div class="map-labels" id="mapLabels"></div>
+        <button class="map-moscow" id="mapMoscow" type="button">← Москва · 1</button>
+        <div class="map-hint">Потяните, чтобы повернуть</div>
       </div>
+      <aside class="map-panel" id="mapPanel" aria-live="polite">
+        <label class="mp-sel"><span class="sr">Город</span><select id="citySel" aria-label="Город"></select></label>
+        <div class="mp-count" id="mpCount"></div>
+        <div class="mp-fmt" id="mpFmt"></div>
+        <ul class="mp-list" id="mpList"></ul>
+        <a class="btn btn-acc mp-btn" id="mapBtn" target="_blank" rel="noopener">Открыть в 2ГИС →</a>
+      </aside>
     </div>
   </div>
 </section>
@@ -525,18 +622,11 @@ const cities=["Астана","Алматы","Атырау","Шымкент","А�
 const t=cities.map(c=>c+"<i>●</i>").join("");
 document.getElementById("tick").innerHTML=t+t;
 
-let city="Астана";
-const box=document.getElementById("cities"),fmt=document.getElementById("fmt"),btn=document.getElementById("mapBtn");
-function upd(){
-  const q=encodeURIComponent(("Coffee Boom "+(fmt.value||"")+" "+city).replace(/\s+/g," ").trim());
-  btn.href="https://2gis.kz/search/"+q;
-  [...box.children].forEach(b=>b.classList.toggle("on",b.textContent===city));
-}
-cities.forEach(c=>{const b=document.createElement("button");b.textContent=c;b.onclick=()=>{city=c;upd()};box.appendChild(b)});
-fmt.onchange=upd;upd();
 document.querySelectorAll("#nav ul a").forEach(a=>a.onclick=()=>document.getElementById("nav").classList.remove("open"));
 </script>
 <script src="js/three.min.js"></script>
+<script src="js/data.js"></script>
 <script src="js/fx.js"></script>
+<script src="js/map.js"></script>
 </body>
 </html>

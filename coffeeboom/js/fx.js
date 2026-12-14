@@ -26,9 +26,9 @@
   }
 
   // Геометрия зерна: неровный овал, плоская сторона с S-образной бороздкой, выпуклая спинка
-  function makeBean(T, seed) {
+  function makeBean(T, seed, ws, hs) {
     var R = rng(seed);
-    var g = new T.SphereGeometry(1, 112, 84);
+    var g = new T.SphereGeometry(1, ws || 112, hs || 84);
     g.rotateY(-Math.PI / 2); // шов сферы — на спинку
     var p = g.attributes.position, n = p.count, col = new Float32Array(n * 3);
     var ph1 = R() * 6.3, ph2 = R() * 6.3, ph3 = R() * 6.3;
@@ -59,12 +59,31 @@
     return g;
   }
 
+  // Точки логотипа: квадратная рамка + буквы CB, нарисованные на невидимом холсте
+  function logoPoints(mobile) {
+    var S = 220, c = document.createElement('canvas'); c.width = c.height = S;
+    var x = c.getContext('2d');
+    x.strokeStyle = x.fillStyle = '#000';
+    x.lineWidth = 14; x.strokeRect(14, 14, S - 28, S - 28);
+    x.font = '500 134px Literata, Georgia, "Times New Roman", serif';
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.lineWidth = 9; x.fillText('CB', S / 2, S / 2 + 9); x.strokeText('CB', S / 2, S / 2 + 9);
+    var d = x.getImageData(0, 0, S, S).data, step = mobile ? 7.6 : 6.2, pts = [];
+    for (var yy = step / 2, row = 0; yy < S; yy += step * 0.87, row++) {
+      for (var xx = step / 2 + (row % 2) * step / 2; xx < S; xx += step) {
+        var jx = xx + (Math.random() - 0.5) * step * 0.35, jy = yy + (Math.random() - 0.5) * step * 0.35;
+        if (d[(((jy | 0) * S) + (jx | 0)) * 4 + 3] > 120) pts.push([jx / S - 0.5, 0.5 - jy / S]);
+      }
+    }
+    return { pts: pts, step: step / S };
+  }
+
   function beans() {
-    var cv = document.getElementById('beans');
+    var cv = document.getElementById('beans'), stage = document.getElementById('logoStage');
     if (!cv || !window.THREE) return;
     var T = window.THREE, r;
     try {
-      r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'low-power' });
+      r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' });
     } catch (e) { cv.remove(); return; }
 
     var mobile = matchMedia('(max-width: 960px)').matches;
@@ -87,106 +106,171 @@
     var rim = new T.DirectionalLight(0xffa860, 2.6); rim.position.set(-8, -3, -6); scene.add(rim);
     var glow = new T.PointLight(0xffc48a, 22, 22, 2); glow.position.set(0, 0, 6); scene.add(glow);
 
-    var geos = [makeBean(T, 11), makeBean(T, 27), makeBean(T, 53)];
     var tex = surfaceTexture(T);
-    var tints = [0xffffff, 0xf2e2d4, 0xffeadc, 0xe6d6cc, 0xfff4ea];
-    var mats = tints.map(function (c, i) {
+    function beanMat(tint, rough) {
       return new T.MeshPhysicalMaterial({
-        vertexColors: true, color: c,
-        roughness: 0.62 + (i % 3) * 0.06, roughnessMap: tex,
-        bumpMap: tex, bumpScale: 1.2,
-        clearcoat: 0.35, clearcoatRoughness: 0.12,
+        vertexColors: true, color: tint, roughness: rough, roughnessMap: tex,
+        bumpMap: tex, bumpScale: 1.2, clearcoat: 0.35, clearcoatRoughness: 0.12,
         sheen: 0.25, sheenRoughness: 0.5, sheenColor: new T.Color(0x5a2e16)
       });
-    });
-
+    }
     function rnd(a, b) { return a + Math.random() * (b - a); }
-    var group = new T.Group(); scene.add(group);
-    var N = mobile ? 12 : 24, list = [];
-    for (var k = 0; k < N; k++) {
-      var sx = Math.random() < (mobile ? 0.5 : 0.62) ? rnd(0.05, 1.1) : rnd(-1.1, 0.05);
-      var sy = rnd(-1.05, 1.05), z = rnd(-4, 3.5);
-      // Не закрываем текст: зёрна в зоне заголовка уводим вглубь (в туман)
-      var inText = mobile ? sy > -0.35 : (sx < 0.08 && sy > -0.85 && sy < 0.9);
-      if (inText && !mobile && Math.random() < 0.6) { sx = rnd(0.1, 1.1); inText = false; }
-      if (inText) z = rnd(-13, -7);
-      var m = new T.Mesh(geos[k % geos.length], mats[k % mats.length]);
+
+    /* --- фоновые зёрна: крупные, вдалеке, в дымке --- */
+    var geos = [makeBean(T, 11), makeBean(T, 27), makeBean(T, 53)];
+    var mats = [0xffffff, 0xf2e2d4, 0xffeadc, 0xe6d6cc].map(function (c, i) { return beanMat(c, 0.62 + (i % 3) * 0.06); });
+    var amb = [], NA = mobile ? 5 : 10;
+    for (var k = 0; k < NA; k++) {
+      var m = new T.Mesh(geos[k % 3], mats[k % 4]);
       m.rotation.set(rnd(0, 6.3), rnd(0, 6.3), rnd(0, 6.3));
-      m.scale.setScalar(0.0001);
-      group.add(m);
-      list.push({
-        m: m, sx: sx, sy: sy, z: z,
-        s: mobile ? rnd(0.3, 0.52) : rnd(0.4, 0.78),
-        rx: rnd(-0.5, 0.5), ry: rnd(-0.6, 0.6),
-        fs: rnd(0.35, 0.8), ph: rnd(0, 6.3), delay: k * 0.06
-      });
+      scene.add(m);
+      var asx = rnd(-1.1, 1.1), asy = rnd(-1.05, 1.05);
+      if (!mobile) asx = rnd(0.92, 1.15) * (Math.random() < 0.5 ? 1 : -1); // только по краям экрана
+      if (mobile && asy > -0.3) asx = (Math.random() < 0.5 ? -1 : 1) * rnd(0.85, 1.1);
+      amb.push({ m: m, sx: asx, sy: asy, z: rnd(-13, -5), s: rnd(0.4, 0.7),
+        rx: rnd(-0.4, 0.4), ry: rnd(-0.5, 0.5), fs: rnd(0.3, 0.7), ph: rnd(0, 6.3) });
+    }
+
+    /* --- логотип из зёрен (один InstancedMesh) --- */
+    var lp = logoPoints(mobile), P = lp.pts, n = P.length;
+    var lgeo = makeBean(T, 7, 30, 22);
+    var inst = new T.InstancedMesh(lgeo, beanMat(0xffffff, 0.6), n);
+    inst.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    var logo = new T.Group(); logo.add(inst); scene.add(logo);
+    var tint = new T.Color();
+    var px = new Float32Array(n), py = new Float32Array(n), pz = new Float32Array(n),
+        vx = new Float32Array(n), vy = new Float32Array(n), vz = new Float32Array(n),
+        ax = new Float32Array(n), ay = new Float32Array(n), az = new Float32Array(n),
+        dx = new Float32Array(n), dy = new Float32Array(n), dz = new Float32Array(n),
+        delay = new Float32Array(n), bsz = new Float32Array(n);
+    var L = 5; // размер логотипа в мировых единицах (пересчитывается под экран)
+    for (var i = 0; i < n; i++) {
+      var a = rnd(-1.9, 1.9), rad = rnd(0.9, 2.2);
+      px[i] = Math.cos(a) * rad * L * 0.8 + L * 0.3; py[i] = Math.sin(a) * rad * L * 0.75; pz[i] = rnd(-12, 6);
+      vx[i] = rnd(-0.6, 0.6); vy[i] = rnd(-0.6, 0.6);
+      ax[i] = rnd(-0.6, 0.6); ay[i] = rnd(-0.6, 0.6); az[i] = rnd(0, 6.283); // повороты
+      var u = rnd(0, 6.283), w = rnd(-0.4, 1);
+      dx[i] = Math.cos(u); dy[i] = Math.sin(u); dz[i] = w * 1.6;
+      delay[i] = 0.35 + (P[i][0] + 0.5) * 1.1 + rnd(0, 0.35);
+      bsz[i] = rnd(0.86, 1.14);
+      var v = rnd(0.78, 1.15); tint.setRGB(v, v * rnd(0.93, 1), v * rnd(0.88, 1));
+      inst.setColorAt(i, tint);
     }
 
     var W = 1, H = 1, tanHalf = Math.tan(T.MathUtils.degToRad(cam.fov / 2));
-    function resize() {
+    function layout() {
       W = cv.clientWidth || 1; H = cv.clientHeight || 1;
       r.setSize(W, H, false);
       cam.aspect = W / H; cam.updateProjectionMatrix();
-      if (reduce) draw(3);
+      if (!stage) return;
+      var cr = cv.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+      var fh = 2 * tanHalf * cam.position.z, fw = fh * cam.aspect;
+      logo.position.set(((sr.left + sr.width / 2 - cr.left) / W * 2 - 1) * fw / 2,
+                        -((sr.top + sr.height / 2 - cr.top) / H * 2 - 1) * fh / 2, 0);
+      L = Math.min(sr.width, sr.height * 0.92) / H * fh * 0.86;
+      if (reduce) { for (var i = 0; i < n; i++) { px[i] = P[i][0] * L; py[i] = P[i][1] * L; pz[i] = 0; ax[i] = ay[i] = 0; } draw(0, 0); }
     }
 
-    var mx = 0, my = 0, tx = 0, ty = 0, last = 0, time = 0;
-    if (finePointer) addEventListener('pointermove', function (e) {
+    // курсор
+    var mx = 0, my = 0, tx = 0, ty = 0, over = false, mlx = 1e9, mly = 1e9, ndc = new T.Vector3(), tmp = new T.Vector3();
+    function toLocal(cx, cy) {
+      var cr = cv.getBoundingClientRect();
+      ndc.set((cx - cr.left) / W * 2 - 1, -((cy - cr.top) / H * 2 - 1), 0.5).unproject(cam);
+      ndc.sub(cam.position).normalize();
+      var t = (logo.position.z - cam.position.z) / ndc.z;
+      tmp.copy(cam.position).addScaledVector(ndc, t);
+      logo.worldToLocal(tmp);
+      return tmp;
+    }
+    addEventListener('pointermove', function (e) {
       tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1;
+      var cr = cv.getBoundingClientRect();
+      over = e.clientY > cr.top && e.clientY < cr.bottom && e.pointerType !== 'touch';
+      if (over) { var p = toLocal(e.clientX, e.clientY); mlx = p.x; mly = p.y; }
     }, { passive: true });
+    document.addEventListener('pointerleave', function () { over = false; });
 
-    function easeBack(t) { var c = 1.7; t -= 1; return 1 + (c + 1) * t * t * t + c * t * t; }
-
-    function draw(t) {
-      mx += (tx - mx) * 0.04; my += (ty - my) * 0.04;
-      var sc = window.scrollY;
-      for (var i = 0; i < list.length; i++) {
-        var b = list[i], fh = 2 * tanHalf * (cam.position.z - b.z), fw = fh * cam.aspect;
-        var near = (b.z + 13) / 16.5;
-        var lift = sc * (fh / H) * (0.15 + 0.7 * near);
-        b.m.position.set(
-          b.sx * fw / 2 + Math.sin(t * b.fs + b.ph) * 0.25,
-          b.sy * fh / 2 + Math.cos(t * b.fs * 0.8 + b.ph) * 0.32 + lift,
-          b.z
-        );
-        var intro = Math.min(1, Math.max(0, (t - b.delay) / 1.1));
-        b.m.scale.setScalar(b.s * (intro < 1 ? Math.max(0.0001, easeBack(intro)) : 1));
+    // взрыв по клику / тапу
+    var hold = 0, time = 0, introAt = reduce ? 0 : -1;
+    function burst(cx, cy) {
+      var p = toLocal(cx, cy), bx = p.x, by = p.y;
+      hold = time + 0.7;
+      for (var i = 0; i < n; i++) {
+        var ex = px[i] - bx, ey = py[i] - by, d = Math.sqrt(ex * ex + ey * ey) + 0.05, f = rnd(1.8, 4.2) * L / (0.35 + d / L);
+        vx[i] += ex / d * f + rnd(-1, 1) * L * 0.2; vy[i] += ey / d * f + rnd(-1, 1) * L * 0.2; vz[i] += rnd(-0.4, 1.6) * L;
+        ax[i] += rnd(-6, 6); ay[i] += rnd(-6, 6);
       }
-      group.rotation.y = mx * 0.14; group.rotation.x = my * 0.08;
+      if (!running) start();
+    }
+    if (stage) stage.addEventListener('click', function (e) { if (!reduce) burst(e.clientX, e.clientY); });
+
+    var dummy = new T.Object3D(), heroEl = document.getElementById('hero');
+    function draw(t, dt, skipRender) {
+      mx += (tx - mx) * 0.05; my += (ty - my) * 0.05;
+      var sc = window.scrollY, hh = heroEl ? heroEl.offsetHeight : H;
+
+      // фон
+      for (var j = 0; j < amb.length; j++) {
+        var b = amb[j], fh = 2 * tanHalf * (cam.position.z - b.z), fw = fh * cam.aspect;
+        b.m.position.set(b.sx * fw / 2 + Math.sin(t * b.fs + b.ph) * 0.3,
+                         b.sy * fh / 2 + Math.cos(t * b.fs * 0.8 + b.ph) * 0.35 + sc * (fh / H) * 0.25, b.z);
+        b.m.rotation.x += b.rx * dt; b.m.rotation.y += b.ry * dt;
+        b.m.scale.setScalar(b.s * Math.min(1, t / 0.8 + 0.001));
+      }
+
+      // логотип: пружины + отталкивание от курсора + разлёт при прокрутке
+      // слёт начинается, когда логотип виден; разлёт — когда он уходит за верх экрана
+      var ti = introAt < 0 ? -1 : t - introAt, sr = stage ? stage.getBoundingClientRect() : null;
+      var prog = sr ? (40 - sr.top) / (sr.height * 0.8) : sc / (hh * 0.75);
+      var scat = Math.pow(Math.min(1, Math.max(0, prog)), 1.3) * L * 1.7;
+      var K = 30, damp = Math.exp((t < hold ? -1.3 : -4.6) * dt), settle = Math.exp(-2.4 * dt);
+      var R = L * 0.17, R2 = R * R, REP = 70 * L / 5, held = t < hold;
+      var bs = lp.step * L * 0.86, grow = reduce ? 1 : ti < 0 ? 0 : Math.min(1, ti / 0.6);
+      for (var i = 0; i < n; i++) {
+        var on = !held && ti > delay[i] ? K : 0;
+        var gx = P[i][0] * L + dx[i] * scat, gy = P[i][1] * L + dy[i] * scat, gz = dz[i] * scat;
+        var fx = (gx - px[i]) * on, fy = (gy - py[i]) * on, fz = (gz - pz[i]) * on;
+        if (over) {
+          var ex = px[i] - mlx, ey = py[i] - mly, d2 = ex * ex + ey * ey;
+          if (d2 < R2) { var d = Math.sqrt(d2) + 1e-4, f = 1 - d / R; f = f * f * REP; fx += ex / d * f; fy += ey / d * f; fz += f * 0.7; }
+        }
+        vx[i] = (vx[i] + fx * dt) * damp; vy[i] = (vy[i] + fy * dt) * damp; vz[i] = (vz[i] + fz * dt) * damp;
+        px[i] += vx[i] * dt; py[i] += vy[i] * dt; pz[i] += vz[i] * dt;
+        ax[i] = (ax[i] + vy[i] * dt * 1.5) * settle; ay[i] = (ay[i] - vx[i] * dt * 1.5) * settle;
+        dummy.position.set(px[i], py[i], pz[i]);
+        dummy.rotation.set(ax[i], ay[i], az[i]);
+        dummy.scale.setScalar(bs * bsz[i] * grow);
+        dummy.updateMatrix();
+        inst.setMatrixAt(i, dummy.matrix);
+      }
+      inst.instanceMatrix.needsUpdate = true;
+      logo.rotation.y = mx * 0.32 + Math.sin(t * 0.45) * 0.06;
+      logo.rotation.x = my * 0.18 + Math.cos(t * 0.38) * 0.04;
+
       glow.position.set(mx * 7, -my * 4.5, 5.5);
-      cam.position.x = mx * 0.5; cam.lookAt(0, 0, 0);
-      r.render(scene, cam);
+      cam.position.x = mx * 0.4; cam.lookAt(0, 0, 0);
+      if (!skipRender) r.render(scene, cam);
     }
 
-    var visible = true, running = false;
+    var visible = true, running = false, last = 0;
     function loop(now) {
       if (!visible || document.hidden) { running = false; return; }
-      var dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; time += dt;
-      for (var i = 0; i < list.length; i++) {
-        list[i].m.rotation.x += list[i].rx * dt; list[i].m.rotation.y += list[i].ry * dt;
-      }
-      draw(time);
+      // физика подшагами: на слабых устройствах анимация идёт с той же скоростью
+      var real = Math.min(0.25, (now - last) / 1000 || 0), steps = Math.max(1, Math.ceil(real * 40)), dt = real / steps; last = now;
+      for (var s = 0; s < steps; s++) { time += dt; draw(time, dt, s < steps - 1); }
       requestAnimationFrame(loop);
     }
     function start() { if (!running && !reduce) { running = true; last = performance.now(); requestAnimationFrame(loop); } }
 
-    new ResizeObserver(resize).observe(cv);
-    resize();
+    if (stage && !reduce) new IntersectionObserver(function (es) {
+      if (es[0].isIntersecting && introAt < 0) introAt = time;
+    }, { threshold: 0.35 }).observe(stage); else introAt = 0;
+    new ResizeObserver(layout).observe(cv);
+    layout();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
     new IntersectionObserver(function (e) { visible = e[0].isIntersecting; if (visible) start(); }).observe(cv);
     document.addEventListener('visibilitychange', start);
-    if (reduce) draw(3); else start();
-  }
-
-  /* ---------- 2. Наклон коллажа в первом экране ---------- */
-  function heroTilt() {
-    var hero = document.getElementById('hero'), mo = document.querySelector('.mosaic');
-    if (!hero || !mo || !finePointer || reduce) return;
-    hero.addEventListener('pointermove', function (e) {
-      var r = hero.getBoundingClientRect();
-      mo.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3));
-      mo.style.setProperty('--my', ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3));
-    });
-    hero.addEventListener('pointerleave', function () { mo.style.setProperty('--mx', 0); mo.style.setProperty('--my', 0); });
+    if (!reduce) start();
   }
 
   /* ---------- 3. 3D-наклон карточек с бликом ---------- */
@@ -208,7 +292,7 @@
 
   /* ---------- 4. Появление блоков с 3D-поворотом ---------- */
   function reveal() {
-    var sel = '.head, .fmt, .tile, .lvl, .how li, .kpi > div, .ticks li, .post, .fr-photos img, .find > div, .loy-grid > div:first-child > *, .stats > div';
+    var sel = '.head, .fmt, .tile, .lvl, .how li, .kpi > div, .ticks li, .post, .fr-photos img, .map3d, .map-panel, .loy-grid > div:first-child > *, .stats > div, .photo-strip img';
     var els = document.querySelectorAll(sel);
     els.forEach(function (el) {
       var sib = Array.prototype.indexOf.call(el.parentNode.children, el);
@@ -288,9 +372,69 @@
       var k = { ArrowLeft: [0, -20], ArrowRight: [0, 20], ArrowUp: [20, 0], ArrowDown: [-20, 0] }[e.key];
       if (!k) return; e.preventDefault(); vx = k[0] * 0.12; vy = k[1] * 0.12; idle = 0; box.classList.add('used'); start();
     });
+    box.addEventListener('cb-spin', function () { if (reduce) return; vy = 21.6; vx = 0; idle = 0; start(); });
     apply();
     new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) start(); }).observe(box);
   }
 
-  beans(); heroTilt(); cardTilt(); reveal(); card();
+  /* ---------- 7. Калькулятор кешбэка ---------- */
+  function calc() {
+    var V = document.getElementById('cVisits'), C = document.getElementById('cCheck');
+    if (!V || !C) return;
+    var oV = document.getElementById('oVisits'), oC = document.getElementById('oCheck'),
+        rY = document.getElementById('rYear'), rM = document.getElementById('rMonth'), rL = document.getElementById('rLevel'),
+        note = document.getElementById('cNote'), card = document.querySelector('.card3d'),
+        pct = document.getElementById('cardPct'), cl = document.getElementById('cardLvl'),
+        lvls = document.querySelectorAll('.lvl[data-l]');
+    var NAMES = ['', 'Постоянный гость', 'Друг Coffee Boom', 'Завсегдатай'], RATE = [0, 5, 7, 10];
+    var MIN = 2500, prevLevel = 0, shown = { y: 0, m: 0 }, anim = null;
+    function fmt(n) { return Math.round(n).toLocaleString('ru-RU').replace(/ /g, ' ') + ' ₸'; }
+    function weeks(n) { var m = n % 10, h = n % 100; return n + ' ' + (m === 1 && h !== 11 ? 'неделю' : m >= 2 && m <= 4 && (h < 10 || h >= 20) ? 'недели' : 'недель'); }
+    function times(n) { var m = n % 10, h = n % 100; return n + ' ' + (m >= 2 && m <= 4 && (h < 10 || h >= 20) ? 'раза' : 'раз'); }
+    function fill(el) { el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min) * 100) + '%'); }
+    function tween(y, m) {
+      var fy = shown.y, fm = shown.m, t0 = performance.now(), d = reduce ? 1 : 450;
+      if (anim) cancelAnimationFrame(anim);
+      (function step(now) {
+        var k = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - k, 3);
+        shown.y = fy + (y - fy) * e; shown.m = fm + (m - fm) * e;
+        rY.textContent = '≈ ' + fmt(shown.y); rM.textContent = fmt(shown.m);
+        if (k < 1) anim = requestAnimationFrame(step);
+      })(t0);
+    }
+    function update() {
+      var w = +V.value, chk = +C.value, visits = w * 52, total = 0;
+      fill(V); fill(C);
+      oV.textContent = times(w); oC.textContent = fmt(chk);
+      // уровень растёт после 50 и 70 визитов за год; баллы — с заказа от 2 500 ₸
+      for (var i = 1; i <= visits; i++) total += chk * (i <= 50 ? 0.05 : i <= 70 ? 0.07 : 0.10);
+      var level = visits > 70 ? 3 : visits > 50 ? 2 : 1;
+      if (chk < MIN) total = 0;
+      tween(total, total / 12);
+      rL.textContent = chk < MIN ? '—' : RATE[level] + '% · ' + NAMES[level].split(' ')[0];
+      lvls.forEach(function (el) { el.classList.toggle('cur', +el.dataset.l === level); });
+      if (chk < MIN) {
+        note.className = 'calc-note warn';
+        note.textContent = 'Баллы начисляются с заказа от 2 500 ₸ — добавьте десерт к кофе 🙂';
+      } else {
+        var parts = [];
+        if (visits > 50) parts.push('«Друг» — через ' + weeks(Math.ceil(51 / w)));
+        if (visits > 70) parts.push('«Завсегдатай» — через ' + weeks(Math.ceil(71 / w)));
+        note.className = 'calc-note';
+        note.textContent = (parts.length ? 'Новый уровень: ' + parts.join(', ') + '. ' : 'До уровня «Друг» нужно больше 50 визитов в год. ') +
+          'Расчёт примерный, по условиям программы.';
+      }
+      if (card && level !== prevLevel) {
+        card.classList.remove('l1', 'l2', 'l3'); card.classList.add('l' + level);
+        if (pct) pct.textContent = RATE[level];
+        if (cl) cl.textContent = NAMES[level];
+        if (prevLevel) card.dispatchEvent(new Event('cb-spin'));
+        prevLevel = level;
+      }
+    }
+    V.addEventListener('input', update); C.addEventListener('input', update);
+    update();
+  }
+
+  beans(); cardTilt(); reveal(); card(); calc();
 })();
