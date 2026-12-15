@@ -19,7 +19,7 @@
   order.sort(function (a, b) { return cities[b].n - cities[a].n; });
 
   var title = document.getElementById('mapTitle');
-  if (title) title.textContent = shopsWord(shops.length) + ' в ' + order.length + ' ' + plural(order.length, 'городе', 'городах', 'городах');
+  if (title) title.textContent = (Math.floor(shops.length / 10) * 10) + '+ кофеен в ' + order.length + ' ' + plural(order.length, 'городе', 'городах', 'городах');
 
   /* ---------- панель ---------- */
   var sel = document.getElementById('citySel'), cnt = document.getElementById('mpCount'), fmtBox = document.getElementById('mpFmt'),
@@ -199,9 +199,12 @@
       el.addEventListener('pointerenter', function () { hover = k; });
       el.addEventListener('pointerleave', function () { if (hover === k) hover = null; });
       labels.appendChild(el);
-      cols.push({ k: k, m: m, halo: halo, h: h, cur: 0, el: el, delay: 0.25 + i * 0.07, glow: 0, top: new T.Vector3() });
+      cols.push({ k: k, n: c.n, m: m, halo: halo, h: h, cur: 0, el: el, delay: 0.25 + i * 0.07, glow: 0, top: new T.Vector3() });
     });
 
+    // на узком экране подписи городов с одной кофейней скрыты — их столбики тоже прячем, чтобы не было «лучей» без подписи
+    var narrowMQ = matchMedia('(max-width: 960px)'), narrow = narrowMQ.matches;
+    if (narrowMQ.addEventListener) narrowMQ.addEventListener('change', function (e) { narrow = e.matches; });
     var hover = null, active = current;
     onSelect.push(function (k) { active = k; });
 
@@ -255,6 +258,13 @@
       cols.forEach(function (c) {
         var on = c.k === active, hv = c.k === hover;
         var g = Math.min(1, Math.max(0, (t - c.delay) / 0.9)); g = 1 - Math.pow(1 - g, 3);
+        var want = narrow && c.n < 2 && !on ? 0 : 1;
+        if (c.vis == null) c.vis = want;
+        c.vis += (want - c.vis) * 0.15;
+        if (Math.abs(want - c.vis) < 0.01) c.vis = want;
+        moving += Math.abs(want - c.vis);
+        c.m.visible = c.halo.visible = c.vis > 0.01;
+        g *= c.vis;
         c.cur = c.h * g * (on ? 1.12 : 1);
         c.m.scale.z = Math.max(0.0001, c.cur);
         c.glow += ((on ? 1 : hv ? 0.6 : 0) - c.glow) * 0.12;
