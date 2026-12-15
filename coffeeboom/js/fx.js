@@ -133,7 +133,8 @@
       scene.add(m);
       var asx = rnd(-1.1, 1.1), asy = rnd(-1.05, 1.05);
       if (!mobile) asx = rnd(0.92, 1.15) * (Math.random() < 0.5 ? 1 : -1); // только по краям экрана
-      if (mobile && asy > -0.3) asx = (Math.random() < 0.5 ? -1 : 1) * rnd(0.85, 1.1);
+      // на телефоне текст прижат к левому краю — в верхней части экрана зёрна только справа, наполовину за краем
+      if (mobile) asx = asy > -0.3 ? rnd(0.98, 1.15) : (Math.random() < 0.5 ? -1 : 1) * rnd(0.95, 1.12);
       amb.push({ m: m, sx: asx, sy: asy, z: rnd(-13, -5), s: rnd(0.4, 0.7),
         rx: rnd(-0.4, 0.4), ry: rnd(-0.5, 0.5), fs: rnd(0.3, 0.7), ph: rnd(0, 6.3) });
     }
