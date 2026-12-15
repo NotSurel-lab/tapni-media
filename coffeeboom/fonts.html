@@ -80,7 +80,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:300;line-height:1.08;letter-spacin
     node.querySelector('.nm').textContent = f.name;
     node.querySelector('.md').textContent = f.mood;
     node.querySelector('code').textContent = '?font=' + k;
-    node.querySelector('.foot a').href = 'coffeeboom.html' + (k === 'a' ? '' : '?font=' + k);
+    node.querySelector('.foot a').href = 'coffeeboom.html' + (k === 'd' ? '' : '?font=' + k);
     grid.appendChild(node);
     // правила варианта — только для своей карточки (размеры заголовков ужаты под карточку)
     f.css.split('}').forEach(function (rule) {

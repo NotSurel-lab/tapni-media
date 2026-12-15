@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="f-d">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,12 +9,13 @@
 <script>document.documentElement.classList.add("js")</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Literata:opsz,wght@7..72,300;7..72,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Literata:wght@500&text=CB&display=swap" rel="stylesheet">
 <style>
 :root{
   --ink:#1f1c1a; --ink2:#2b2725; --paper:#f5f2ed; --card:#fff;
   --muted:#7a736d; --line:#e2dcd4; --accent:#b0784a; --accent-d:#94603a;
-  --serif:"Literata",Georgia,serif; --sans:"Golos Text",system-ui,sans-serif;
+  --serif:"Unbounded",system-ui,sans-serif; --sans:"Onest",system-ui,sans-serif; --brand:"Literata",Georgia,"Times New Roman",serif;
   --r:14px; --wrap:1200px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -37,7 +38,7 @@ section{padding:72px 0}
 header{position:sticky;top:0;z-index:20;background:rgba(245,242,237,.86);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
 .nav{display:flex;align-items:center;gap:28px;height:64px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.02em}
-.logo b{display:grid;place-items:center;width:38px;height:38px;border:1.5px solid currentColor;font:500 18px var(--serif)}
+.logo b{display:grid;place-items:center;width:38px;height:38px;border:1.5px solid currentColor;font:500 18px var(--brand)}
 .nav ul{display:flex;gap:24px;list-style:none;font-size:15px;margin-left:auto}
 .nav ul a{color:var(--muted)}.nav ul a:hover{color:var(--ink)}
 .lang{display:flex;gap:2px;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px}
@@ -329,7 +330,7 @@ footer{background:radial-gradient(50% 120% at 50% 0%,rgba(176,120,74,.18),transp
 .c3::after{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.2) 50%,transparent 60%);transform:translateX(calc(var(--sh) * 1%));pointer-events:none}
 .c3.front{transform:translateZ(3.5px)}
 .c3-top{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}
-.c3-top b{display:grid;place-items:center;width:34px;height:34px;border:1.5px solid #e9c9a6;font:500 16px var(--serif);color:#e9c9a6}
+.c3-top b{display:grid;place-items:center;width:34px;height:34px;border:1.5px solid #e9c9a6;font:500 16px var(--brand);color:#e9c9a6}
 .c3-mid{font:300 64px/1 var(--serif);color:#e9b98a}.c3-mid small{font-size:28px;margin-left:4px}
 .c3-bot{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#bfb2a5}
 .c3.back{transform:rotateY(180deg) translateZ(3.5px);justify-content:center;gap:8px}
@@ -343,10 +344,22 @@ footer{background:radial-gradient(50% 120% at 50% 0%,rgba(176,120,74,.18),transp
 }
 @media (prefers-reduced-motion:reduce){.bg i,.own::before{animation:none}}
 
+
+/* ===== шрифт D: Unbounded + Onest (по умолчанию; переключатель ?font= снимает класс f-d) ===== */
+.f-d .hero h1{font-size:clamp(32px,4.5vw,58px);letter-spacing:-.035em;line-height:1.05}
+.f-d h1,.f-d h2,.f-d h3{font-weight:400}
+.f-d .stats b{font-size:clamp(22px,2.3vw,30px);white-space:nowrap}
+.calc-res{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.2fr)}
+.f-d .calc-res b{font-size:clamp(15px,1.45vw,20px);white-space:normal}
+.f-d .calc-res .big b{font-size:clamp(19px,1.8vw,24px);white-space:nowrap}
+.loy-grid>*,.hero-grid>*,.fr-grid>*,.map-wrap>*,.find>*{min-width:0}
+@media (max-width:600px){.f-d .calc-res b{font-size:17px;white-space:normal}.f-d .calc-res .big b{font-size:22px}.f-d .lvl b{font-size:26px}.f-d .lvl strong{font-size:11px}.f-d .kpi b{font-size:17px}.f-d .c3-mid{font-size:52px}}
+.f-d h2{font-size:clamp(24px,2.8vw,34px);letter-spacing:-.025em}
+.f-d .stats b,.f-d .kpi b,.f-d .lvl b,.f-d .tile .num,.f-d .calc-res b,.f-d .c3-mid{letter-spacing:-.04em}
 </style>
 <script>/* Варианты шрифтов: coffeeboom.html?font=b … ?font=f (a — исходный). Одни и те же настройки использует fonts.html */
 window.CB_FONTS = {
-  a: { name: 'Сейчас: Literata + Golos Text', mood: 'Спокойный книжный антиква + современный гротеск',
+  a: { name: 'Первый вариант: Literata + Golos Text', mood: 'Спокойная книжная антиква + современный гротеск',
        q: 'Literata:opsz,wght@7..72,300;7..72,500&family=Golos+Text:wght@400;500;600',
        serif: '"Literata",Georgia,serif', sans: '"Golos Text",system-ui,sans-serif', css: '' },
   b: { name: 'Элегант: Playfair Display + Manrope', mood: 'Контрастная антиква, как в меню хорошего ресторана',
@@ -357,7 +370,7 @@ window.CB_FONTS = {
        q: 'Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,500&family=Inter:wght@400;500;600',
        serif: '"Cormorant Garamond",Georgia,serif', sans: '"Inter",system-ui,sans-serif',
        css: '.hero h1{font-size:clamp(46px,6.9vw,90px);line-height:.98} h2{font-size:clamp(32px,4.2vw,54px)} .hero h1 em{font-style:italic;font-weight:300}' },
-  d: { name: 'Современный: Unbounded + Onest', mood: 'Широкий геометрический заголовок, смело и молодо',
+  d: { name: 'Выбран · Современный: Unbounded + Onest', mood: 'Широкий геометрический заголовок, смело и молодо',
        q: 'Unbounded:wght@300;400;500&family=Onest:wght@400;500;600',
        serif: '"Unbounded",system-ui,sans-serif', sans: '"Onest",system-ui,sans-serif',
        css: '.hero h1{font-size:clamp(32px,4.5vw,58px);letter-spacing:-.035em;line-height:1.05} h1,h2,h3{font-weight:400} h2{font-size:clamp(24px,2.8vw,34px);letter-spacing:-.025em} .stats b,.kpi b,.lvl b,.tile .num,.calc-res b,.c3-mid{letter-spacing:-.04em}' },
@@ -373,7 +386,8 @@ window.CB_FONTS = {
 (function () {
   if (document.documentElement.hasAttribute('data-font-specimen')) return;
   var m = location.search.match(/[?&]font=([a-f])/), f = m && window.CB_FONTS[m[1]];
-  if (!f || m[1] === 'a') return;
+  if (!f || m[1] === 'd') return; // D — шрифт по умолчанию
+  document.documentElement.classList.remove('f-d');
   var l = document.createElement('link'); l.rel = 'stylesheet';
   l.href = 'https://fonts.googleapis.com/css2?family=' + f.q + '&display=swap';
   document.head.appendChild(l);
@@ -5036,29 +5050,39 @@ window.CB_KZ=[[70.95,42.25],[70.58,42.04],[70.41,42.08],[70.09,41.82],[69.15,41.
     }
 
     /* --- логотип из зёрен (один InstancedMesh) --- */
-    var lp = logoPoints(mobile), P = lp.pts, n = P.length;
+    // зёрен создаём с запасом: точки пересчитываются, когда загрузится фирменный шрифт знака
+    var lp = logoPoints(mobile), P = lp.pts, CAP = Math.max(P.length * 1.5 | 0, mobile ? 500 : 800), n = 0;
     var lgeo = makeBean(T, 7, 30, 22);
-    var inst = new T.InstancedMesh(lgeo, beanMat(0xffffff, 0.6), n);
+    var inst = new T.InstancedMesh(lgeo, beanMat(0xffffff, 0.6), CAP);
     inst.instanceMatrix.setUsage(T.DynamicDrawUsage);
     var logo = new T.Group(); logo.add(inst); scene.add(logo);
     var tint = new T.Color();
-    var px = new Float32Array(n), py = new Float32Array(n), pz = new Float32Array(n),
-        vx = new Float32Array(n), vy = new Float32Array(n), vz = new Float32Array(n),
-        ax = new Float32Array(n), ay = new Float32Array(n), az = new Float32Array(n),
-        dx = new Float32Array(n), dy = new Float32Array(n), dz = new Float32Array(n),
-        delay = new Float32Array(n), bsz = new Float32Array(n);
+    var px = new Float32Array(CAP), py = new Float32Array(CAP), pz = new Float32Array(CAP),
+        vx = new Float32Array(CAP), vy = new Float32Array(CAP), vz = new Float32Array(CAP),
+        ax = new Float32Array(CAP), ay = new Float32Array(CAP), az = new Float32Array(CAP),
+        dx = new Float32Array(CAP), dy = new Float32Array(CAP), dz = new Float32Array(CAP),
+        delay = new Float32Array(CAP), bsz = new Float32Array(CAP);
     var L = 5; // размер логотипа в мировых единицах (пересчитывается под экран)
-    for (var i = 0; i < n; i++) {
+    for (var i = 0; i < CAP; i++) {
       var a = rnd(-1.9, 1.9), rad = rnd(0.9, 2.2);
       px[i] = Math.cos(a) * rad * L * 0.8 + L * 0.3; py[i] = Math.sin(a) * rad * L * 0.75; pz[i] = rnd(-12, 6);
       vx[i] = rnd(-0.6, 0.6); vy[i] = rnd(-0.6, 0.6);
       ax[i] = rnd(-0.6, 0.6); ay[i] = rnd(-0.6, 0.6); az[i] = rnd(0, 6.283); // повороты
       var u = rnd(0, 6.283), w = rnd(-0.4, 1);
       dx[i] = Math.cos(u); dy[i] = Math.sin(u); dz[i] = w * 1.6;
-      delay[i] = 0.35 + (P[i][0] + 0.5) * 1.1 + rnd(0, 0.35);
       bsz[i] = rnd(0.86, 1.14);
       var v = rnd(0.78, 1.15); tint.setRGB(v, v * rnd(0.93, 1), v * rnd(0.88, 1));
       inst.setColorAt(i, tint);
+    }
+    function setLogo(l) {
+      lp = l; P = l.pts; n = Math.min(P.length, CAP); inst.count = n;
+      for (var i = 0; i < n; i++) delay[i] = 0.35 + (P[i][0] + 0.5) * 1.1 + rnd(0, 0.35);
+    }
+    setLogo(lp);
+    if (document.fonts && document.fonts.load) {
+      Promise.race([document.fonts.load('500 134px Literata', 'CB'), new Promise(function (ok) { setTimeout(ok, 1500); })]).then(function () {
+        if (document.fonts.check('500 134px Literata', 'CB')) { setLogo(logoPoints(mobile)); if (reduce) layout(); }
+      });
     }
 
     var W = 1, H = 1, tanHalf = Math.tan(T.MathUtils.degToRad(cam.fov / 2));
@@ -5220,7 +5244,7 @@ window.CB_KZ=[[70.95,42.25],[70.58,42.04],[70.41,42.08],[70.09,41.82],[69.15,41.
     if (!n) return;
     var t0 = performance.now(), dur = 1400;
     (function step(now) {
-      var k = Math.min(1, (now - t0) / dur), v = Math.round(n * (1 - Math.pow(1 - k, 3)));
+      var k = Math.max(0, Math.min(1, (now - t0) / dur)), v = Math.round(n * (1 - Math.pow(1 - k, 3)));
       b.textContent = v.toLocaleString('ru-RU').replace(/ /g, ' ') + suf;
       if (k < 1) requestAnimationFrame(step);
     })(t0);

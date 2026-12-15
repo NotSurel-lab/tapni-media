@@ -6,7 +6,7 @@
 <title>Coffee Boom — варианты шрифтов</title>
 <script>/* Варианты шрифтов: coffeeboom.html?font=b … ?font=f (a — исходный). Одни и те же настройки использует fonts.html */
 window.CB_FONTS = {
-  a: { name: 'Сейчас: Literata + Golos Text', mood: 'Спокойный книжный антиква + современный гротеск',
+  a: { name: 'Первый вариант: Literata + Golos Text', mood: 'Спокойная книжная антиква + современный гротеск',
        q: 'Literata:opsz,wght@7..72,300;7..72,500&family=Golos+Text:wght@400;500;600',
        serif: '"Literata",Georgia,serif', sans: '"Golos Text",system-ui,sans-serif', css: '' },
   b: { name: 'Элегант: Playfair Display + Manrope', mood: 'Контрастная антиква, как в меню хорошего ресторана',
@@ -17,7 +17,7 @@ window.CB_FONTS = {
        q: 'Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,500&family=Inter:wght@400;500;600',
        serif: '"Cormorant Garamond",Georgia,serif', sans: '"Inter",system-ui,sans-serif',
        css: '.hero h1{font-size:clamp(46px,6.9vw,90px);line-height:.98} h2{font-size:clamp(32px,4.2vw,54px)} .hero h1 em{font-style:italic;font-weight:300}' },
-  d: { name: 'Современный: Unbounded + Onest', mood: 'Широкий геометрический заголовок, смело и молодо',
+  d: { name: 'Выбран · Современный: Unbounded + Onest', mood: 'Широкий геометрический заголовок, смело и молодо',
        q: 'Unbounded:wght@300;400;500&family=Onest:wght@400;500;600',
        serif: '"Unbounded",system-ui,sans-serif', sans: '"Onest",system-ui,sans-serif',
        css: '.hero h1{font-size:clamp(32px,4.5vw,58px);letter-spacing:-.035em;line-height:1.05} h1,h2,h3{font-weight:400} h2{font-size:clamp(24px,2.8vw,34px);letter-spacing:-.025em} .stats b,.kpi b,.lvl b,.tile .num,.calc-res b,.c3-mid{letter-spacing:-.04em}' },
@@ -33,7 +33,8 @@ window.CB_FONTS = {
 (function () {
   if (document.documentElement.hasAttribute('data-font-specimen')) return;
   var m = location.search.match(/[?&]font=([a-f])/), f = m && window.CB_FONTS[m[1]];
-  if (!f || m[1] === 'a') return;
+  if (!f || m[1] === 'd') return; // D — шрифт по умолчанию
+  document.documentElement.classList.remove('f-d');
   var l = document.createElement('link'); l.rel = 'stylesheet';
   l.href = 'https://fonts.googleapis.com/css2?family=' + f.q + '&display=swap';
   document.head.appendChild(l);
@@ -117,7 +118,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:300;line-height:1.08;letter-spacin
     node.querySelector('.nm').textContent = f.name;
     node.querySelector('.md').textContent = f.mood;
     node.querySelector('code').textContent = '?font=' + k;
-    node.querySelector('.foot a').href = 'coffeeboom.html' + (k === 'a' ? '' : '?font=' + k);
+    node.querySelector('.foot a').href = 'coffeeboom.html' + (k === 'd' ? '' : '?font=' + k);
     grid.appendChild(node);
     // правила варианта — только для своей карточки (размеры заголовков ужаты под карточку)
     f.css.split('}').forEach(function (rule) {

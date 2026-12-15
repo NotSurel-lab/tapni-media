@@ -132,29 +132,39 @@
     }
 
     /* --- логотип из зёрен (один InstancedMesh) --- */
-    var lp = logoPoints(mobile), P = lp.pts, n = P.length;
+    // зёрен создаём с запасом: точки пересчитываются, когда загрузится фирменный шрифт знака
+    var lp = logoPoints(mobile), P = lp.pts, CAP = Math.max(P.length * 1.5 | 0, mobile ? 500 : 800), n = 0;
     var lgeo = makeBean(T, 7, 30, 22);
-    var inst = new T.InstancedMesh(lgeo, beanMat(0xffffff, 0.6), n);
+    var inst = new T.InstancedMesh(lgeo, beanMat(0xffffff, 0.6), CAP);
     inst.instanceMatrix.setUsage(T.DynamicDrawUsage);
     var logo = new T.Group(); logo.add(inst); scene.add(logo);
     var tint = new T.Color();
-    var px = new Float32Array(n), py = new Float32Array(n), pz = new Float32Array(n),
-        vx = new Float32Array(n), vy = new Float32Array(n), vz = new Float32Array(n),
-        ax = new Float32Array(n), ay = new Float32Array(n), az = new Float32Array(n),
-        dx = new Float32Array(n), dy = new Float32Array(n), dz = new Float32Array(n),
-        delay = new Float32Array(n), bsz = new Float32Array(n);
+    var px = new Float32Array(CAP), py = new Float32Array(CAP), pz = new Float32Array(CAP),
+        vx = new Float32Array(CAP), vy = new Float32Array(CAP), vz = new Float32Array(CAP),
+        ax = new Float32Array(CAP), ay = new Float32Array(CAP), az = new Float32Array(CAP),
+        dx = new Float32Array(CAP), dy = new Float32Array(CAP), dz = new Float32Array(CAP),
+        delay = new Float32Array(CAP), bsz = new Float32Array(CAP);
     var L = 5; // размер логотипа в мировых единицах (пересчитывается под экран)
-    for (var i = 0; i < n; i++) {
+    for (var i = 0; i < CAP; i++) {
       var a = rnd(-1.9, 1.9), rad = rnd(0.9, 2.2);
       px[i] = Math.cos(a) * rad * L * 0.8 + L * 0.3; py[i] = Math.sin(a) * rad * L * 0.75; pz[i] = rnd(-12, 6);
       vx[i] = rnd(-0.6, 0.6); vy[i] = rnd(-0.6, 0.6);
       ax[i] = rnd(-0.6, 0.6); ay[i] = rnd(-0.6, 0.6); az[i] = rnd(0, 6.283); // повороты
       var u = rnd(0, 6.283), w = rnd(-0.4, 1);
       dx[i] = Math.cos(u); dy[i] = Math.sin(u); dz[i] = w * 1.6;
-      delay[i] = 0.35 + (P[i][0] + 0.5) * 1.1 + rnd(0, 0.35);
       bsz[i] = rnd(0.86, 1.14);
       var v = rnd(0.78, 1.15); tint.setRGB(v, v * rnd(0.93, 1), v * rnd(0.88, 1));
       inst.setColorAt(i, tint);
+    }
+    function setLogo(l) {
+      lp = l; P = l.pts; n = Math.min(P.length, CAP); inst.count = n;
+      for (var i = 0; i < n; i++) delay[i] = 0.35 + (P[i][0] + 0.5) * 1.1 + rnd(0, 0.35);
+    }
+    setLogo(lp);
+    if (document.fonts && document.fonts.load) {
+      Promise.race([document.fonts.load('500 134px Literata', 'CB'), new Promise(function (ok) { setTimeout(ok, 1500); })]).then(function () {
+        if (document.fonts.check('500 134px Literata', 'CB')) { setLogo(logoPoints(mobile)); if (reduce) layout(); }
+      });
     }
 
     var W = 1, H = 1, tanHalf = Math.tan(T.MathUtils.degToRad(cam.fov / 2));
@@ -316,7 +326,7 @@
     if (!n) return;
     var t0 = performance.now(), dur = 1400;
     (function step(now) {
-      var k = Math.min(1, (now - t0) / dur), v = Math.round(n * (1 - Math.pow(1 - k, 3)));
+      var k = Math.max(0, Math.min(1, (now - t0) / dur)), v = Math.round(n * (1 - Math.pow(1 - k, 3)));
       b.textContent = v.toLocaleString('ru-RU').replace(/ /g, ' ') + suf;
       if (k < 1) requestAnimationFrame(step);
     })(t0);
