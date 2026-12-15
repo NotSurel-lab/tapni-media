@@ -77,3 +77,22 @@
     window.CB_SHOPS.forEach(function (s) { if (!seen[s[0]]) { seen[s[0]] = 1; var o = document.createElement('option'); o.value = s[0]; dl.appendChild(o); } });
   }
 })();
+
+/* нижняя панель на телефоне: появляется, когда кнопки первого экрана ушли из виду,
+   и прячется у подвала, в открытом меню и в форме заявки */
+(function () {
+  var bar = document.getElementById('mbar'); if (!bar || !window.IntersectionObserver) return;
+  var heroCta = document.querySelector('.hero .cta'), foot = document.querySelector('footer'), nav = document.getElementById('nav');
+  var ctaSeen = true, footSeen = false;
+  function upd() {
+    var hide = ctaSeen || footSeen || document.documentElement.classList.contains('is-loading') ||
+      document.documentElement.classList.contains('modal-open') || (nav && nav.classList.contains('open'));
+    bar.classList.toggle('show', !hide);
+    bar.inert = hide;
+  }
+  new IntersectionObserver(function (e) { ctaSeen = e[0].isIntersecting || e[0].boundingClientRect.top > innerHeight; upd(); }).observe(heroCta);
+  new IntersectionObserver(function (e) { footSeen = e[0].isIntersecting; upd(); }).observe(foot);
+  new MutationObserver(upd).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  if (nav) new MutationObserver(upd).observe(nav, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('cb-ready', upd);
+})();

@@ -2,11 +2,100 @@
 <html lang="ru" class="f-d">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Coffee Boom — сеть кофеен с 2010 года</title>
 <meta name="description" content="130+ кофеен в 12+ городах. Свой кофе, своя кухня, свои десерты ручной работы — с 2010 года.">
 <meta name="theme-color" content="#1f1c1a">
-<script>(function(d){d.classList.add("js");var n=navigator,q0=location.search;if(!/[?&]full\b/.test(q0)&&(/[?&]lite\b/.test(q0)||matchMedia("(pointer:coarse)").matches||innerWidth<=960||(n.hardwareConcurrency||8)<=2||(n.deviceMemory||8)<=2)){d.classList.add("lite");window.CB_LITE=true}try{var q=location.search;if(/[?&]intro\b/.test(q)||!sessionStorage.getItem("cbIntro"))d.classList.add("is-loading")}catch(e){d.classList.add("is-loading")}})(document.documentElement)</script>
+<script>(function(d){d.classList.add("js");try{var q=location.search;if(/[?&]intro\b/.test(q)||!sessionStorage.getItem("cbIntro"))d.classList.add("is-loading")}catch(e){d.classList.add("is-loading")}})(document.documentElement)</script>
+<script>/* Coffee Boom — автонастройка графики под устройство.
+   Уровни: 0 — экономный, 1 — средний, 2 — максимальный.
+   1) Стартовый уровень угадываем по железу (ядра, память, тип экрана) — до первой отрисовки.
+   2) Пока идут 3D-анимации, меряем реальную частоту кадров и двигаем уровень:
+      тормозит — снижаем, идёт с запасом — повышаем.
+   3) Найденный уровень запоминаем, следующий визит сразу начинается с него.
+   Для проверки: ?q=0|1|2 — зафиксировать уровень, ?debug — показать плашку с уровнем и FPS. */
+(function (d) {
+  var n = navigator, qs = location.search, m, tier, auto = true;
+  var coarse = matchMedia('(pointer: coarse)').matches;
+  var cores = n.hardwareConcurrency || 4, mem = n.deviceMemory || 0; // deviceMemory нет в Safari — 0 = «неизвестно»
+
+  if ((m = qs.match(/[?&]q=([012])\b/))) { tier = +m[1]; auto = false; }
+  else if (/[?&]lite\b/.test(qs)) { tier = 0; auto = false; }
+  else if (/[?&]full\b/.test(qs)) { tier = 2; auto = false; }
+  else {
+    var saved = null;
+    try { saved = localStorage.getItem('cbTier'); } catch (e) {}
+    if (saved === '0' || saved === '1' || saved === '2') tier = +saved;
+    else if (!coarse) tier = (cores <= 2 || (mem && mem <= 2)) ? 0 : (cores <= 4 || (mem && mem < 4)) ? 1 : 2;
+    else if (cores <= 4 || (mem && mem <= 3)) tier = 0;              // бюджетные телефоны
+    else if (cores >= 8 && mem >= 6) tier = 2;                       // флагманы Android
+    else tier = 1;                                                   // середина и iPhone — дальше решит замер
+  }
+
+  var Q = window.CBQ = { tier: tier, auto: auto, max: 2, fps: 0, coarse: coarse };
+  function classes() {
+    d.classList.remove('q0', 'q1', 'q2');
+    d.classList.add('q' + Q.tier);
+    d.classList.toggle('lite', Q.tier < 2);
+  }
+  classes();
+
+  // плотность пикселей для WebGL на каждом уровне
+  Q.dpr = function (cap) {
+    var dpr = window.devicePixelRatio || 1;
+    return Math.min(dpr, [1, 1.5, cap || 2][Q.tier]);
+  };
+
+  var listeners = [];
+  Q.on = function (f) { listeners.push(f); };
+  Q.set = function (t, why) {
+    t = Math.max(0, Math.min(2, t));
+    if (t === Q.tier) return;
+    Q.tier = t; classes();
+    try { if (Q.auto) localStorage.setItem('cbTier', String(t)); } catch (e) {}
+    skipUntil = performance.now() + 700; buf.length = 0; sum = 0; good = 0;
+    listeners.forEach(function (f) { f(t, why); });
+    badge();
+  };
+
+  // замер: 3D-сцены сообщают длительность каждого отрисованного кадра
+  // окно замера: 60 кадров или 1,5 секунды (на слабом телефоне решение принимается быстро)
+  var buf = [], sum = 0, skipUntil = 0, good = 0;
+  Q.frame = function (ms) {
+    if (ms <= 0 || ms > 1000) return;
+    if (performance.now() < skipUntil) return;      // сразу после смены уровня — компиляция шейдеров, не считаем
+    buf.push(ms); sum += ms;
+    if (buf.length < 60 && !(sum > 1500 && buf.length >= 8)) return;
+    sum = 0;
+    var s = buf.slice().sort(function (a, b) { return a - b; });
+    var med = s[s.length >> 1], p90 = s[(s.length * 0.9) | 0];
+    buf.length = 0;
+    Q.fps = Math.round(1000 / med);
+    badge();
+    if (!Q.auto) return;
+    if ((med > 26 || p90 > 50) && Q.tier > 0) {      // меньше ~38 кадров/с или частые рывки
+      Q.max = Q.tier - 1;                            // обратно не поднимаемся — без «качелей»
+      Q.set(Q.tier - 1, 'slow');
+    } else if (med < 18.5 && p90 < 25 && Q.tier < Q.max) {
+      if (++good >= 2) Q.set(Q.tier + 1, 'fast');    // два окна подряд с запасом — можно больше
+    } else good = 0;
+  };
+
+  // плашка для демонстрации (?debug)
+  var dbg = /[?&]debug\b/.test(qs), el = null, NAMES = ['экономная', 'средняя', 'максимальная'];
+  function badge() {
+    if (!dbg) return;
+    if (!el) {
+      if (!document.body) return;
+      el = document.createElement('div');
+      el.style.cssText = 'position:fixed;left:10px;top:74px;z-index:99;padding:6px 10px;border-radius:999px;background:rgba(23,18,15,.85);color:#f3e6d8;font:500 12px/1.2 system-ui,sans-serif;pointer-events:none';
+      document.body.appendChild(el);
+    }
+    el.textContent = 'Графика: ' + NAMES[Q.tier] + (Q.fps ? ' · ' + Q.fps + ' FPS' : '') + (Q.auto ? ' · авто' : ' · вручную');
+  }
+  if (dbg) document.addEventListener('DOMContentLoaded', badge);
+})(document.documentElement);
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
@@ -427,6 +516,24 @@ html.modal-open{overflow:hidden}
 @media (max-width:960px){.nav.open .burger{order:0}.nav.open ul,.nav.open .lang,.nav.open .btn{order:1}}
 [hidden]{display:none!important}
 
+/* ===== нижняя панель на телефоне ===== */
+.mbar{display:none}
+@media (max-width:760px){
+  .mbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    background:rgba(245,242,237,.82);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-top:1px solid var(--line);
+    transform:translateY(110%);transition:transform .35s cubic-bezier(.2,.8,.2,1);will-change:transform}
+  .mbar.show{transform:none}
+  .mbar a{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:16px;font:500 15px var(--sans);white-space:nowrap}
+  .mb-main{flex:1.25;background:var(--accent);color:#fff;box-shadow:0 8px 20px -10px rgba(176,120,74,.9)}
+  .mb-main:active{background:var(--accent-d)}
+  .mb-main svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2}
+  .mb-sec{flex:1;background:var(--ink);color:#fff}
+  .mb-sec b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);font-size:12px}
+  .mbar a:active{transform:scale(.97)}
+  .lite .mbar{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(245,242,237,.97)}
+  footer{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+}
+
 /* ===== заставка: чашка наполняется кофе ===== */
 #loader{display:none}
 .is-loading{overflow:hidden}
@@ -837,6 +944,10 @@ window.CB_FONTS = {
   </div>
 </footer>
 
+<nav class="mbar" id="mbar" aria-label="Быстрые действия">
+  <a href="#find" class="mb-main" data-near><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>Кофейня рядом</a>
+  <a href="#loyalty" class="mb-sec"><b>%</b>Кешбэк до 10%</a>
+</nav>
 <dialog class="lead-dlg" id="lead" aria-labelledby="leadT">
   <div class="lead-in">
     <button class="lead-x" type="button" data-close aria-label="Закрыть">×</button>
@@ -5112,7 +5223,8 @@ window.CB_KZ=[[70.95,42.25],[70.58,42.04],[70.41,42.08],[70.09,41.82],[69.15,41.
 (function () {
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  var lite = !!window.CB_LITE; // телефоны и слабые устройства (флаг ставится в <head>)
+  var Q = window.CBQ || { tier: 2, dpr: function () { return Math.min(window.devicePixelRatio || 1, 2); }, on: function () {}, frame: function () {} };
+  var lite = Q.tier < 2; // уровень графики меняется на лету (js/quality.js)
 
   /* ---------- 1. WebGL: плавающие кофейные зёрна ---------- */
   function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -5194,11 +5306,11 @@ window.CB_KZ=[[70.95,42.25],[70.58,42.04],[70.41,42.08],[70.09,41.82],[69.15,41.
     if (!cv || !window.THREE) return;
     var T = window.THREE, r;
     try {
-      r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: lite ? 'default' : 'high-performance' });
+      r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: Q.tier === 0 ? 'default' : 'high-performance' });
     } catch (e) { cv.remove(); return; }
 
     var mobile = matchMedia('(max-width: 960px)').matches;
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.35 : 2));
+    r.setPixelRatio(Q.dpr());
     r.outputColorSpace = T.SRGBColorSpace;
     r.toneMapping = T.ACESFilmicToneMapping;
     r.toneMappingExposure = 1.0;
@@ -5218,9 +5330,9 @@ window.CB_KZ=[[70.95,42.25],[70.58,42.04],[70.41,42.08],[70.09,41.82],[69.15,41.
     var glow = new T.PointLight(0xffc48a, 22, 22, 2); glow.position.set(0, 0, 6); scene.add(glow);
 
     var tex = surfaceTexture(T);
-    function beanMat(tint, rough) {
-      // на телефоне — обычный PBR без лака и бархата: шейдер в 2–3 раза легче
-      if (lite) return new T.MeshStandardMaterial({ vertexColors: true, color: tint, roughness: rough * 0.85, roughnessMap: tex, bumpMap: tex, bumpScale: 1.2 });
+    function beanMat(tint, rough, simple) {
+      // экономный/средний уровень — обычный PBR без лака и бархата: шейдер в 2–3 раза легче
+      if (simple) return new T.MeshStandardMaterial({ vertexColors: true, color: tint, roughness: rough * 0.85, roughnessMap: tex, bumpMap: tex, bumpScale: 1.2 });
       return new T.MeshPhysicalMaterial({
         vertexColors: true, color: tint, roughness: rough, roughnessMap: tex,
         bumpMap: tex, bumpScale: 1.2, clearcoat: 0.35, clearcoatRoughness: 0.12,
@@ -5230,10 +5342,13 @@ window.CB_KZ=[[70.95,42.25],[70.58,42.04],[70.41,42.08],[70.09,41.82],[69.15,41.
     function rnd(a, b) { return a + Math.random() * (b - a); }
 
     /* --- фоновые зёрна: крупные, вдалеке, в дымке --- */
-    var geos = lite ? [] : [makeBean(T, 11), makeBean(T, 27), makeBean(T, 53)];
-    var mats = [0xffffff, 0xf2e2d4, 0xffeadc, 0xe6d6cc].map(function (c, i) { return beanMat(c, 0.62 + (i % 3) * 0.06); });
-    var amb = [], NA = lite ? 0 : 10;
-    for (var k = 0; k < NA; k++) {
+    // сколько фоновых зёрен на каждом уровне (телефон / компьютер)
+    function ambCount(t) { return t === 2 ? (mobile ? 5 : 10) : t === 1 && !mobile ? 5 : 0; }
+    var amb = [], NA = 0;
+    function makeAmbient() {
+    var geos = [makeBean(T, 11), makeBean(T, 27), makeBean(T, 53)];
+    var mats = [0xffffff, 0xf2e2d4, 0xffeadc, 0xe6d6cc].map(function (c, i) { return beanMat(c, 0.62 + (i % 3) * 0.06, false); });
+    for (var k = 0; k < 10; k++) {
       var m = new T.Mesh(geos[k % 3], mats[k % 4]);
       m.rotation.set(rnd(0, 6.3), rnd(0, 6.3), rnd(0, 6.3));
       scene.add(m);
@@ -5243,12 +5358,16 @@ window.CB_KZ=[[70.95,42.25],[70.58,42.04],[70.41,42.08],[70.09,41.82],[69.15,41.
       amb.push({ m: m, sx: asx, sy: asy, z: rnd(-13, -5), s: rnd(0.4, 0.7),
         rx: rnd(-0.4, 0.4), ry: rnd(-0.5, 0.5), fs: rnd(0.3, 0.7), ph: rnd(0, 6.3) });
     }
+    }
 
     /* --- логотип из зёрен (один InstancedMesh) --- */
     // зёрен создаём с запасом: точки пересчитываются, когда загрузится фирменный шрифт знака
     var lp = logoPoints(mobile), P = lp.pts, CAP = Math.max(P.length * 1.5 | 0, mobile ? 500 : 800), n = 0;
-    var lgeo = lite ? makeBean(T, 7, 18, 12) : makeBean(T, 7, 30, 22);
-    var inst = new T.InstancedMesh(lgeo, beanMat(0xffffff, 0.6), CAP);
+    // геометрия и материал зерна логотипа по уровням — создаются по требованию
+    var SEG = [[12, 9], [18, 12], [30, 22]], lgeos = [], lmats = [];
+    function lgeo(t) { return lgeos[t] || (lgeos[t] = makeBean(T, 7, SEG[t][0], SEG[t][1])); }
+    function lmat(t) { var k = t === 2 ? 1 : 0; return lmats[k] || (lmats[k] = beanMat(0xffffff, 0.6, k === 0)); }
+    var inst = new T.InstancedMesh(lgeo(Q.tier), lmat(Q.tier), CAP);
     inst.instanceMatrix.setUsage(T.DynamicDrawUsage);
     var logo = new T.Group(); logo.add(inst); scene.add(logo);
     var tint = new T.Color();
@@ -5334,7 +5453,7 @@ window.CB_KZ=[[70.95,42.25],[70.58,42.04],[70.41,42.08],[70.09,41.82],[69.15,41.
       var sc = window.scrollY, hh = heroEl ? heroEl.offsetHeight : H;
 
       // фон
-      for (var j = 0; j < amb.length; j++) {
+      for (var j = 0; j < NA; j++) {
         var b = amb[j], fh = 2 * tanHalf * (cam.position.z - b.z), fw = fh * cam.aspect;
         b.m.position.set(b.sx * fw / 2 + Math.sin(t * b.fs + b.ph) * 0.3,
                          b.sy * fh / 2 + Math.cos(t * b.fs * 0.8 + b.ph) * 0.35 + sc * (fh / H) * 0.25, b.z);
@@ -5371,8 +5490,8 @@ window.CB_KZ=[[70.95,42.25],[70.58,42.04],[70.41,42.08],[70.09,41.82],[69.15,41.
       if (lite) {
         var e = 0; for (var q = 0; q < n; q++) e += vx[q] * vx[q] + vy[q] * vy[q] + vz[q] * vz[q];
         energy = e / Math.max(1, n) / (L * L);
-        introDone = ti > 0 && ti > maxDelay + 0.8 && !held;
       }
+      introDone = ti > 0 && ti > maxDelay + 0.8 && !held;
       var sway = lite ? 0 : 1;
       logo.rotation.y = mx * 0.32 + Math.sin(t * 0.45) * 0.06 * sway;
       logo.rotation.x = my * 0.18 + Math.cos(t * 0.38) * 0.04 * sway;
@@ -5391,6 +5510,7 @@ window.CB_KZ=[[70.95,42.25],[70.58,42.04],[70.41,42.08],[70.09,41.82],[69.15,41.
       } else calm = 0;
       if (!window.CB_READY) { last = now; requestAnimationFrame(loop); return; } // пока идёт заставка — не рисуем
       // физика подшагами: на слабых устройствах анимация идёт с той же скоростью
+      if (now > last) Q.frame(now - last); // замер для автонастройки графики
       var real = Math.min(0.25, (now - last) / 1000 || 0), steps = Math.max(1, Math.ceil(real * 40)), dt = real / steps; last = now;
       for (var s = 0; s < steps; s++) { time += dt; draw(time, dt, s < steps - 1); }
       requestAnimationFrame(loop);
@@ -5405,9 +5525,22 @@ window.CB_KZ=[[70.95,42.25],[70.58,42.04],[70.41,42.08],[70.09,41.82],[69.15,41.
       stageSeen = es[0].isIntersecting; tryIntro();
     }, { threshold: 0.35 }).observe(stage); else introAt = 0;
     new ResizeObserver(function () { layout(); if (!reduce) { calm = 0; start(); } }).observe(cv);
+    // смена уровня графики на лету
+    function applyTier(t) {
+      lite = t < 2;
+      r.setPixelRatio(Q.dpr());
+      inst.geometry = lgeo(t); inst.material = lmat(t);
+      var na = ambCount(t);
+      if (na && !amb.length) makeAmbient();
+      for (var j = 0; j < amb.length; j++) amb[j].m.visible = j < na;
+      NA = Math.min(na, amb.length);
+      layout(); calm = 0; if (reduce) draw(time, 0); else start();
+    }
+    applyTier(Q.tier);
+    Q.on(applyTier);
     layout();
-    // в облегчённом режиме цикл засыпает — будим его прокруткой и касаниями
-    if (lite) {
+    // на экономном и среднем уровне цикл засыпает — будим его прокруткой и касаниями
+    {
       var wake = function () { calm = 0; if (visible) start(); };
       addEventListener('scroll', wake, { passive: true });
       addEventListener('pointermove', wake, { passive: true });
@@ -5697,10 +5830,11 @@ window.CB_KZ=[[70.95,42.25],[70.58,42.04],[70.41,42.08],[70.09,41.82],[69.15,41.
   function startScene() {
     if (!box || !cv || !window.THREE) return;
     var T = window.THREE, r;
-    var lite = !!window.CB_LITE;
+    var Q = window.CBQ || { tier: 2, dpr: function () { return Math.min(window.devicePixelRatio || 1, 2); }, on: function () {}, frame: function () {} };
+    var lite = Q.tier < 2;
     try { r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch (e) { return; }
     var mobile = matchMedia('(max-width: 960px)').matches;
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2));
+    r.setPixelRatio(Q.dpr());
     r.outputColorSpace = T.SRGBColorSpace;
     r.toneMapping = T.ACESFilmicToneMapping;
 
@@ -5863,6 +5997,7 @@ window.CB_KZ=[[70.95,42.25],[70.58,42.04],[70.41,42.08],[70.09,41.82],[69.15,41.
     var calm = 0;
     function loop(now) {
       if (!visible || document.hidden) { running = false; return; }
+      if (now > last) Q.frame(now - last);
       var dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
       var m = frame(reduce ? 5 : dt);
       // облегчённый режим: карта успокоилась — не перерисовываем, пока её не тронут
@@ -5872,6 +6007,7 @@ window.CB_KZ=[[70.95,42.25],[70.58,42.04],[70.41,42.08],[70.09,41.82],[69.15,41.
     function wake() { calm = 0; if (visible) start(); }
     ['pointerdown', 'pointermove', 'click'].forEach(function (ev) { box.addEventListener(ev, wake, { passive: true }); });
     onSelect.push(wake);
+    Q.on(function (t) { lite = t < 2; r.setPixelRatio(Q.dpr()); resize(); calm = 0; if (!running) frame(0); wake(); });
     document.addEventListener('visibilitychange', wake);
     function start() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); } }
     new ResizeObserver(function () { resize(); if (!running) frame(0); }).observe(box);
@@ -5961,6 +6097,25 @@ window.CB_KZ=[[70.95,42.25],[70.58,42.04],[70.41,42.08],[70.09,41.82],[69.15,41.
     var seen = {};
     window.CB_SHOPS.forEach(function (s) { if (!seen[s[0]]) { seen[s[0]] = 1; var o = document.createElement('option'); o.value = s[0]; dl.appendChild(o); } });
   }
+})();
+
+/* нижняя панель на телефоне: появляется, когда кнопки первого экрана ушли из виду,
+   и прячется у подвала, в открытом меню и в форме заявки */
+(function () {
+  var bar = document.getElementById('mbar'); if (!bar || !window.IntersectionObserver) return;
+  var heroCta = document.querySelector('.hero .cta'), foot = document.querySelector('footer'), nav = document.getElementById('nav');
+  var ctaSeen = true, footSeen = false;
+  function upd() {
+    var hide = ctaSeen || footSeen || document.documentElement.classList.contains('is-loading') ||
+      document.documentElement.classList.contains('modal-open') || (nav && nav.classList.contains('open'));
+    bar.classList.toggle('show', !hide);
+    bar.inert = hide;
+  }
+  new IntersectionObserver(function (e) { ctaSeen = e[0].isIntersecting || e[0].boundingClientRect.top > innerHeight; upd(); }).observe(heroCta);
+  new IntersectionObserver(function (e) { footSeen = e[0].isIntersecting; upd(); }).observe(foot);
+  new MutationObserver(upd).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  if (nav) new MutationObserver(upd).observe(nav, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('cb-ready', upd);
 })();
 </script>
 </body>

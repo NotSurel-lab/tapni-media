@@ -2,7 +2,8 @@
 (function () {
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  var lite = !!window.CB_LITE; // телефоны и слабые устройства (флаг ставится в <head>)
+  var Q = window.CBQ || { tier: 2, dpr: function () { return Math.min(window.devicePixelRatio || 1, 2); }, on: function () {}, frame: function () {} };
+  var lite = Q.tier < 2; // уровень графики меняется на лету (js/quality.js)
 
   /* ---------- 1. WebGL: плавающие кофейные зёрна ---------- */
   function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -84,11 +85,11 @@
     if (!cv || !window.THREE) return;
     var T = window.THREE, r;
     try {
-      r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: lite ? 'default' : 'high-performance' });
+      r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: Q.tier === 0 ? 'default' : 'high-performance' });
     } catch (e) { cv.remove(); return; }
 
     var mobile = matchMedia('(max-width: 960px)').matches;
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.35 : 2));
+    r.setPixelRatio(Q.dpr());
     r.outputColorSpace = T.SRGBColorSpace;
     r.toneMapping = T.ACESFilmicToneMapping;
     r.toneMappingExposure = 1.0;
@@ -108,9 +109,9 @@
     var glow = new T.PointLight(0xffc48a, 22, 22, 2); glow.position.set(0, 0, 6); scene.add(glow);
 
     var tex = surfaceTexture(T);
-    function beanMat(tint, rough) {
-      // на телефоне — обычный PBR без лака и бархата: шейдер в 2–3 раза легче
-      if (lite) return new T.MeshStandardMaterial({ vertexColors: true, color: tint, roughness: rough * 0.85, roughnessMap: tex, bumpMap: tex, bumpScale: 1.2 });
+    function beanMat(tint, rough, simple) {
+      // экономный/средний уровень — обычный PBR без лака и бархата: шейдер в 2–3 раза легче
+      if (simple) return new T.MeshStandardMaterial({ vertexColors: true, color: tint, roughness: rough * 0.85, roughnessMap: tex, bumpMap: tex, bumpScale: 1.2 });
       return new T.MeshPhysicalMaterial({
         vertexColors: true, color: tint, roughness: rough, roughnessMap: tex,
         bumpMap: tex, bumpScale: 1.2, clearcoat: 0.35, clearcoatRoughness: 0.12,
@@ -120,10 +121,13 @@
     function rnd(a, b) { return a + Math.random() * (b - a); }
 
     /* --- фоновые зёрна: крупные, вдалеке, в дымке --- */
-    var geos = lite ? [] : [makeBean(T, 11), makeBean(T, 27), makeBean(T, 53)];
-    var mats = [0xffffff, 0xf2e2d4, 0xffeadc, 0xe6d6cc].map(function (c, i) { return beanMat(c, 0.62 + (i % 3) * 0.06); });
-    var amb = [], NA = lite ? 0 : 10;
-    for (var k = 0; k < NA; k++) {
+    // сколько фоновых зёрен на каждом уровне (телефон / компьютер)
+    function ambCount(t) { return t === 2 ? (mobile ? 5 : 10) : t === 1 && !mobile ? 5 : 0; }
+    var amb = [], NA = 0;
+    function makeAmbient() {
+    var geos = [makeBean(T, 11), makeBean(T, 27), makeBean(T, 53)];
+    var mats = [0xffffff, 0xf2e2d4, 0xffeadc, 0xe6d6cc].map(function (c, i) { return beanMat(c, 0.62 + (i % 3) * 0.06, false); });
+    for (var k = 0; k < 10; k++) {
       var m = new T.Mesh(geos[k % 3], mats[k % 4]);
       m.rotation.set(rnd(0, 6.3), rnd(0, 6.3), rnd(0, 6.3));
       scene.add(m);
@@ -133,12 +137,16 @@
       amb.push({ m: m, sx: asx, sy: asy, z: rnd(-13, -5), s: rnd(0.4, 0.7),
         rx: rnd(-0.4, 0.4), ry: rnd(-0.5, 0.5), fs: rnd(0.3, 0.7), ph: rnd(0, 6.3) });
     }
+    }
 
     /* --- логотип из зёрен (один InstancedMesh) --- */
     // зёрен создаём с запасом: точки пересчитываются, когда загрузится фирменный шрифт знака
     var lp = logoPoints(mobile), P = lp.pts, CAP = Math.max(P.length * 1.5 | 0, mobile ? 500 : 800), n = 0;
-    var lgeo = lite ? makeBean(T, 7, 18, 12) : makeBean(T, 7, 30, 22);
-    var inst = new T.InstancedMesh(lgeo, beanMat(0xffffff, 0.6), CAP);
+    // геометрия и материал зерна логотипа по уровням — создаются по требованию
+    var SEG = [[12, 9], [18, 12], [30, 22]], lgeos = [], lmats = [];
+    function lgeo(t) { return lgeos[t] || (lgeos[t] = makeBean(T, 7, SEG[t][0], SEG[t][1])); }
+    function lmat(t) { var k = t === 2 ? 1 : 0; return lmats[k] || (lmats[k] = beanMat(0xffffff, 0.6, k === 0)); }
+    var inst = new T.InstancedMesh(lgeo(Q.tier), lmat(Q.tier), CAP);
     inst.instanceMatrix.setUsage(T.DynamicDrawUsage);
     var logo = new T.Group(); logo.add(inst); scene.add(logo);
     var tint = new T.Color();
@@ -224,7 +232,7 @@
       var sc = window.scrollY, hh = heroEl ? heroEl.offsetHeight : H;
 
       // фон
-      for (var j = 0; j < amb.length; j++) {
+      for (var j = 0; j < NA; j++) {
         var b = amb[j], fh = 2 * tanHalf * (cam.position.z - b.z), fw = fh * cam.aspect;
         b.m.position.set(b.sx * fw / 2 + Math.sin(t * b.fs + b.ph) * 0.3,
                          b.sy * fh / 2 + Math.cos(t * b.fs * 0.8 + b.ph) * 0.35 + sc * (fh / H) * 0.25, b.z);
@@ -261,8 +269,8 @@
       if (lite) {
         var e = 0; for (var q = 0; q < n; q++) e += vx[q] * vx[q] + vy[q] * vy[q] + vz[q] * vz[q];
         energy = e / Math.max(1, n) / (L * L);
-        introDone = ti > 0 && ti > maxDelay + 0.8 && !held;
       }
+      introDone = ti > 0 && ti > maxDelay + 0.8 && !held;
       var sway = lite ? 0 : 1;
       logo.rotation.y = mx * 0.32 + Math.sin(t * 0.45) * 0.06 * sway;
       logo.rotation.x = my * 0.18 + Math.cos(t * 0.38) * 0.04 * sway;
@@ -281,6 +289,7 @@
       } else calm = 0;
       if (!window.CB_READY) { last = now; requestAnimationFrame(loop); return; } // пока идёт заставка — не рисуем
       // физика подшагами: на слабых устройствах анимация идёт с той же скоростью
+      if (now > last) Q.frame(now - last); // замер для автонастройки графики
       var real = Math.min(0.25, (now - last) / 1000 || 0), steps = Math.max(1, Math.ceil(real * 40)), dt = real / steps; last = now;
       for (var s = 0; s < steps; s++) { time += dt; draw(time, dt, s < steps - 1); }
       requestAnimationFrame(loop);
@@ -295,9 +304,22 @@
       stageSeen = es[0].isIntersecting; tryIntro();
     }, { threshold: 0.35 }).observe(stage); else introAt = 0;
     new ResizeObserver(function () { layout(); if (!reduce) { calm = 0; start(); } }).observe(cv);
+    // смена уровня графики на лету
+    function applyTier(t) {
+      lite = t < 2;
+      r.setPixelRatio(Q.dpr());
+      inst.geometry = lgeo(t); inst.material = lmat(t);
+      var na = ambCount(t);
+      if (na && !amb.length) makeAmbient();
+      for (var j = 0; j < amb.length; j++) amb[j].m.visible = j < na;
+      NA = Math.min(na, amb.length);
+      layout(); calm = 0; if (reduce) draw(time, 0); else start();
+    }
+    applyTier(Q.tier);
+    Q.on(applyTier);
     layout();
-    // в облегчённом режиме цикл засыпает — будим его прокруткой и касаниями
-    if (lite) {
+    // на экономном и среднем уровне цикл засыпает — будим его прокруткой и касаниями
+    {
       var wake = function () { calm = 0; if (visible) start(); };
       addEventListener('scroll', wake, { passive: true });
       addEventListener('pointermove', wake, { passive: true });

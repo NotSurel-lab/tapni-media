@@ -2,11 +2,12 @@
 <html lang="ru" class="f-d">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Coffee Boom — сеть кофеен с 2010 года</title>
 <meta name="description" content="130+ кофеен в 12+ городах. Свой кофе, своя кухня, свои десерты ручной работы — с 2010 года.">
 <meta name="theme-color" content="#1f1c1a">
-<script>(function(d){d.classList.add("js");var n=navigator,q0=location.search;if(!/[?&]full\b/.test(q0)&&(/[?&]lite\b/.test(q0)||matchMedia("(pointer:coarse)").matches||innerWidth<=960||(n.hardwareConcurrency||8)<=2||(n.deviceMemory||8)<=2)){d.classList.add("lite");window.CB_LITE=true}try{var q=location.search;if(/[?&]intro\b/.test(q)||!sessionStorage.getItem("cbIntro"))d.classList.add("is-loading")}catch(e){d.classList.add("is-loading")}})(document.documentElement)</script>
+<script>(function(d){d.classList.add("js");try{var q=location.search;if(/[?&]intro\b/.test(q)||!sessionStorage.getItem("cbIntro"))d.classList.add("is-loading")}catch(e){d.classList.add("is-loading")}})(document.documentElement)</script>
+<script src="js/quality.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
@@ -427,6 +428,24 @@ html.modal-open{overflow:hidden}
 @media (max-width:960px){.nav.open .burger{order:0}.nav.open ul,.nav.open .lang,.nav.open .btn{order:1}}
 [hidden]{display:none!important}
 
+/* ===== нижняя панель на телефоне ===== */
+.mbar{display:none}
+@media (max-width:760px){
+  .mbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    background:rgba(245,242,237,.82);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-top:1px solid var(--line);
+    transform:translateY(110%);transition:transform .35s cubic-bezier(.2,.8,.2,1);will-change:transform}
+  .mbar.show{transform:none}
+  .mbar a{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:16px;font:500 15px var(--sans);white-space:nowrap}
+  .mb-main{flex:1.25;background:var(--accent);color:#fff;box-shadow:0 8px 20px -10px rgba(176,120,74,.9)}
+  .mb-main:active{background:var(--accent-d)}
+  .mb-main svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2}
+  .mb-sec{flex:1;background:var(--ink);color:#fff}
+  .mb-sec b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);font-size:12px}
+  .mbar a:active{transform:scale(.97)}
+  .lite .mbar{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(245,242,237,.97)}
+  footer{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+}
+
 /* ===== заставка: чашка наполняется кофе ===== */
 #loader{display:none}
 .is-loading{overflow:hidden}
@@ -799,6 +818,10 @@ html.modal-open{overflow:hidden}
   </div>
 </footer>
 
+<nav class="mbar" id="mbar" aria-label="Быстрые действия">
+  <a href="#find" class="mb-main" data-near><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>Кофейня рядом</a>
+  <a href="#loyalty" class="mb-sec"><b>%</b>Кешбэк до 10%</a>
+</nav>
 <dialog class="lead-dlg" id="lead" aria-labelledby="leadT">
   <div class="lead-in">
     <button class="lead-x" type="button" data-close aria-label="Закрыть">×</button>

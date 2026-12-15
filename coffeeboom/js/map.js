@@ -110,10 +110,11 @@
   function startScene() {
     if (!box || !cv || !window.THREE) return;
     var T = window.THREE, r;
-    var lite = !!window.CB_LITE;
+    var Q = window.CBQ || { tier: 2, dpr: function () { return Math.min(window.devicePixelRatio || 1, 2); }, on: function () {}, frame: function () {} };
+    var lite = Q.tier < 2;
     try { r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch (e) { return; }
     var mobile = matchMedia('(max-width: 960px)').matches;
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2));
+    r.setPixelRatio(Q.dpr());
     r.outputColorSpace = T.SRGBColorSpace;
     r.toneMapping = T.ACESFilmicToneMapping;
 
@@ -276,6 +277,7 @@
     var calm = 0;
     function loop(now) {
       if (!visible || document.hidden) { running = false; return; }
+      if (now > last) Q.frame(now - last);
       var dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
       var m = frame(reduce ? 5 : dt);
       // облегчённый режим: карта успокоилась — не перерисовываем, пока её не тронут
@@ -285,6 +287,7 @@
     function wake() { calm = 0; if (visible) start(); }
     ['pointerdown', 'pointermove', 'click'].forEach(function (ev) { box.addEventListener(ev, wake, { passive: true }); });
     onSelect.push(wake);
+    Q.on(function (t) { lite = t < 2; r.setPixelRatio(Q.dpr()); resize(); calm = 0; if (!running) frame(0); wake(); });
     document.addEventListener('visibilitychange', wake);
     function start() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); } }
     new ResizeObserver(function () { resize(); if (!running) frame(0); }).observe(box);
