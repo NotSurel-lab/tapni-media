@@ -24,7 +24,13 @@
   /* ---------- панель ---------- */
   var sel = document.getElementById('citySel'), cnt = document.getElementById('mpCount'), fmtBox = document.getElementById('mpFmt'),
       list = document.getElementById('mpList'), btn = document.getElementById('mapBtn'), moscow = document.getElementById('mapMoscow');
-  var current = order[0], fmt = '', onSelect = [];
+  var current = order[0], fmt = '', onSelect = [], me = null, note = '';
+  var near = document.getElementById('mpNear');
+  function dist(lat1, lon1, lat2, lon2) {
+    var R = 6371, r = Math.PI / 180, a = Math.sin((lat2 - lat1) * r / 2), b = Math.sin((lon2 - lon1) * r / 2);
+    return 2 * R * Math.asin(Math.sqrt(a * a + Math.cos(lat1 * r) * Math.cos(lat2 * r) * b * b));
+  }
+  function km(d) { return d < 1 ? Math.round(d * 1000 / 10) * 10 + ' м' : (d < 10 ? d.toFixed(1).replace('.', ',') : Math.round(d)) + ' км'; }
   order.forEach(function (k) {
     var o = document.createElement('option'); o.value = k; o.textContent = k; sel.appendChild(o);
   });
@@ -32,7 +38,7 @@
   function renderPanel() {
     var c = cities[current];
     sel.value = current;
-    cnt.textContent = shopsWord(c.n);
+    cnt.textContent = note || shopsWord(c.n); note = '';
     var byF = {};
     c.list.forEach(function (s) { byF[s[3]] = (byF[s[3]] || 0) + 1; });
     if (fmt && !byF[fmt]) fmt = '';
@@ -47,13 +53,16 @@
       });
     }
     list.innerHTML = '';
-    c.list.filter(function (s) { return !fmt || s[3] === fmt; }).forEach(function (s) {
+    var items = c.list.filter(function (s) { return !fmt || s[3] === fmt; });
+    if (me) items = items.map(function (s) { return [dist(me[0], me[1], s[1], s[2]), s]; }).sort(function (a, b) { return a[0] - b[0]; })
+                         .map(function (x) { x[1].d = x[0]; return x[1]; });
+    items.forEach(function (s) {
       var li = document.createElement('li'), a = document.createElement('a');
       a.href = gis('Coffee Boom ' + s[5]); a.target = '_blank'; a.rel = 'noopener';
       var addr = s[5].replace(new RegExp('^' + s[0] + ',\\s*'), '');
       a.innerHTML = '<b></b><span></span>' + (s[3] !== 'CB' ? '<em></em>' : '');
       a.querySelector('b').textContent = s[4] || addr;
-      a.querySelector('span').textContent = (s[4] ? addr + ' · ' : '') + (s[6] || '');
+      a.querySelector('span').textContent = (me && s.d != null ? km(s.d) + ' · ' : '') + (s[4] ? addr + ' · ' : '') + (s[6] || '');
       if (s[3] !== 'CB') a.querySelector('em').textContent = FMT[s[3]].toUpperCase();
       li.appendChild(a); list.appendChild(li);
     });
@@ -64,6 +73,32 @@
     onSelect.forEach(function (f) { f(current); });
   }
   function select(k) { if (cities[k]) { current = k; renderPanel(); } }
+  // карточки форматов: город, где этого формата больше всего
+  function showFormat(code) {
+    var best = null, bn = 0;
+    order.forEach(function (k) { var n = cities[k].list.filter(function (s) { return s[3] === code; }).length; if (n > bn) { bn = n; best = k; } });
+    if (best) { fmt = code; current = best; renderPanel(); }
+  }
+  // «рядом со мной»: геолокация → ближайшая кофейня и список по расстоянию
+  function locate() {
+    if (!navigator.geolocation) { cnt.textContent = 'Геолокация недоступна — выберите город'; return; }
+    cnt.textContent = 'Определяем, где вы…';
+    if (near) near.disabled = true;
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      me = [pos.coords.latitude, pos.coords.longitude];
+      var best = null;
+      shops.forEach(function (s) { var d = dist(me[0], me[1], s[1], s[2]); if (!best || d < best[0]) best = [d, s]; });
+      fmt = ''; current = best[1][0];
+      note = 'Ближайшая к вам: ' + (best[1][4] || best[1][5]) + ' · ' + km(best[0]);
+      if (near) { near.disabled = false; near.textContent = '📍 Обновить местоположение'; }
+      renderPanel();
+    }, function () {
+      if (near) near.disabled = false;
+      cnt.textContent = 'Не удалось определить местоположение — выберите город из списка';
+    }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+  }
+  if (near) near.addEventListener('click', locate);
+  window.CBMap = { select: select, showFormat: showFormat, locate: locate };
   sel.addEventListener('change', function () { select(sel.value); });
   if (moscow) {
     if (cities['Москва']) { moscow.textContent = '← Москва · ' + cities['Москва'].n; moscow.onclick = function () { select('Москва'); }; }
@@ -75,9 +110,10 @@
   function startScene() {
     if (!box || !cv || !window.THREE) return;
     var T = window.THREE, r;
+    var lite = !!window.CB_LITE;
     try { r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch (e) { return; }
     var mobile = matchMedia('(max-width: 960px)').matches;
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2));
     r.outputColorSpace = T.SRGBColorSpace;
     r.toneMapping = T.ACESFilmicToneMapping;
 
@@ -214,6 +250,7 @@
       scene.updateMatrixWorld(); cam.updateMatrixWorld();
       dotMat.opacity = 0.32 * intro; shopMat.opacity = Math.min(1, Math.max(0, (t - 0.8) / 0.8));
 
+      var moving = Math.abs(vz) * 50 + Math.abs(tmx - mx) + Math.abs(tmy - my) + v.distanceTo(focus) + (dragging ? 1 : 0) + (t < 1.6 ? 1 : 0);
       cols.forEach(function (c) {
         var on = c.k === active, hv = c.k === hover;
         var g = Math.min(1, Math.max(0, (t - c.delay) / 0.9)); g = 1 - Math.pow(1 - g, 3);
@@ -221,7 +258,8 @@
         c.m.scale.z = Math.max(0.0001, c.cur);
         c.glow += ((on ? 1 : hv ? 0.6 : 0) - c.glow) * 0.12;
         c.m.material.emissiveIntensity = 0.55 + c.glow * 1.6;
-        var pulse = on ? 1 + 0.25 * Math.sin(time * 4) : 1;
+        var pulse = on && !lite ? 1 + 0.25 * Math.sin(time * 4) : 1;
+        moving += Math.abs((on ? 1 : hv ? 0.6 : 0) - c.glow) + (g < 1 ? 1 : 0);
         c.halo.scale.setScalar((0.35 + c.glow * 0.45) * pulse * (0.4 + 0.6 * g));
         c.halo.material.opacity = 0.45 + c.glow * 0.5;
         // подпись над столбиком
@@ -233,13 +271,21 @@
       });
       warm.position.set(mx * 6, -my * 3, 6);
       r.render(scene, cam);
+      return moving;
     }
+    var calm = 0;
     function loop(now) {
-      if (!visible) { running = false; return; }
+      if (!visible || document.hidden) { running = false; return; }
       var dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
-      frame(reduce ? 5 : dt);
+      var m = frame(reduce ? 5 : dt);
+      // облегчённый режим: карта успокоилась — не перерисовываем, пока её не тронут
+      if (lite && m < 0.004) { if (++calm > 15) { running = false; return; } } else calm = 0;
       requestAnimationFrame(loop);
     }
+    function wake() { calm = 0; if (visible) start(); }
+    ['pointerdown', 'pointermove', 'click'].forEach(function (ev) { box.addEventListener(ev, wake, { passive: true }); });
+    onSelect.push(wake);
+    document.addEventListener('visibilitychange', wake);
     function start() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); } }
     new ResizeObserver(function () { resize(); if (!running) frame(0); }).observe(box);
     resize();

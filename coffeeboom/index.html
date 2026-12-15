@@ -6,7 +6,7 @@
 <title>Coffee Boom — сеть кофеен с 2010 года</title>
 <meta name="description" content="130+ кофеен в 12+ городах. Свой кофе, своя кухня, свои десерты ручной работы — с 2010 года.">
 <meta name="theme-color" content="#1f1c1a">
-<script>document.documentElement.classList.add("js")</script>
+<script>(function(d){d.classList.add("js");var n=navigator,q0=location.search;if(!/[?&]full\b/.test(q0)&&(/[?&]lite\b/.test(q0)||matchMedia("(pointer:coarse)").matches||innerWidth<=960||(n.hardwareConcurrency||8)<=2||(n.deviceMemory||8)<=2)){d.classList.add("lite");window.CB_LITE=true}try{var q=location.search;if(/[?&]intro\b/.test(q)||!sessionStorage.getItem("cbIntro"))d.classList.add("is-loading")}catch(e){d.classList.add("is-loading")}})(document.documentElement)</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
@@ -356,10 +356,177 @@ footer{background:radial-gradient(50% 120% at 50% 0%,rgba(176,120,74,.18),transp
 @media (max-width:600px){.f-d .calc-res b{font-size:17px;white-space:normal}.f-d .calc-res .big b{font-size:22px}.f-d .lvl b{font-size:26px}.f-d .lvl strong{font-size:11px}.f-d .kpi b{font-size:17px}.f-d .c3-mid{font-size:52px}}
 .f-d h2{font-size:clamp(24px,2.8vw,34px);letter-spacing:-.025em}
 .f-d .stats b,.f-d .kpi b,.f-d .lvl b,.f-d .tile .num,.f-d .calc-res b,.f-d .c3-mid{letter-spacing:-.04em}
+
+/* ===== кнопка «рядом со мной» + заявка на франшизу ===== */
+.mp-near{font:500 13.5px var(--sans);min-height:44px;padding:0 14px;border-radius:12px;border:1px dashed var(--accent);background:rgba(176,120,74,.07);color:var(--accent-d);cursor:pointer;text-align:left;transition:background .2s}
+.mp-near:hover{background:rgba(176,120,74,.14)}.mp-near:disabled{opacity:.6;cursor:progress}
+.nav.open .burger span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+.nav.open .burger span:nth-child(2){opacity:0}
+.nav.open .burger span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+html.modal-open{overflow:hidden}
+.lead-dlg{border:0;padding:0;margin:auto;width:min(520px,calc(100% - 24px));max-height:calc(100dvh - 24px);border-radius:24px;background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(20,12,6,.35);overflow:auto}
+.lead-dlg::backdrop{background:rgba(23,18,15,.55);backdrop-filter:blur(4px)}
+.lead-dlg[open]{animation:dlgIn .35s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes dlgIn{from{opacity:0;transform:translateY(24px) scale(.97)}}
+.lead-in{padding:28px;position:relative}
+.lead-x{position:absolute;right:14px;top:14px;width:44px;height:44px;border-radius:50%;border:0;background:var(--paper);font-size:22px;line-height:1;cursor:pointer;color:var(--ink)}
+.lead-in h3{font-size:26px;margin:4px 48px 8px 0}
+.lead-in>p{color:var(--muted);font-size:14.5px;margin-bottom:18px}
+.lead-f{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lead-f label{display:grid;gap:6px;font-size:13px;color:var(--muted)}
+.lead-f .full{grid-column:1/-1}
+.lead-f input,.lead-f select,.lead-f textarea{font:16px var(--sans);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:0 14px;height:48px;width:100%;outline:none;transition:border-color .2s}
+.lead-f textarea{height:84px;padding:12px 14px;resize:vertical}
+.lead-f input:focus,.lead-f select:focus,.lead-f textarea:focus{border-color:var(--accent)}
+.lead-f .err input,.lead-f .err select{border-color:#c0392b;background:#fdf1ef}
+.lead-f .err::after{content:attr(data-err);color:#c0392b;font-size:12px}
+.lead-f .chk{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.4}
+.lead-f .chk input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--accent)}
+.lead-f .chk.err::after{display:none}.lead-f .chk.err{color:#c0392b}
+.lead-f .btn{grid-column:1/-1;justify-content:center;height:52px}
+.lead-ok{text-align:center;padding:24px 0 8px}
+.lead-dlg.sent .lead-in>.eyebrow,.lead-dlg.sent #leadT,.lead-dlg.sent .lead-in>p{display:none}
+.lead-ok i{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 16px;border-radius:50%;background:var(--accent);color:#fff;font:normal 30px var(--sans)}
+.lead-ok p{color:var(--muted);font-size:14.5px;margin:8px 0 20px}
+@media (max-width:600px){.lead-in{padding:22px 18px}.lead-f{grid-template-columns:1fr}.lead-in h3{font-size:22px}
+  .lead-dlg{width:100%;max-width:none;margin:auto 0 0;border-radius:22px 22px 0 0;max-height:92dvh}
+  .lead-dlg[open]{animation-name:dlgUp}}
+@keyframes dlgUp{from{transform:translateY(100%)}}
+
+/* ===== облегчённый режим (телефоны и слабые устройства) ===== */
+.lite .bg{background:radial-gradient(60vw 60vw at 10% 0%,rgba(242,214,182,.75),transparent 70%),radial-gradient(50vw 50vw at 100% 35%,rgba(233,194,156,.55),transparent 70%),radial-gradient(45vw 45vw at 50% 100%,rgba(247,227,205,.7),transparent 70%)}
+.lite .bg i,.lite .grain{display:none}
+.lite .own::before{animation:none}
+.lite header{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(245,242,237,.97)}
+.lite .pin{backdrop-filter:none;background:rgba(23,18,15,.9)}
+.lite .lead-dlg::backdrop{backdrop-filter:none;background:rgba(23,18,15,.7)}
+.lite .ticker div{will-change:transform}
+
+/* ===== телефон: доводка вёрстки и зоны нажатия ≥44 px ===== */
+@media (max-width:600px){
+  .calc-res{grid-template-columns:1fr 1fr}
+  .calc input[type=range]{height:44px;margin:-8px 0}
+  .calc input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-11px}
+  .mp-fmt button{min-height:38px;padding:0 14px;font-size:13px}
+  .mp-sel select{min-height:48px}
+  .pin::after{content:"";position:absolute;inset:-10px -6px}
+  .map-moscow{min-height:36px}
+  .f-grid{grid-template-columns:1fr 1fr;gap:28px 16px}
+  .f-grid>div:first-child{grid-column:1/-1}
+  footer ul{gap:0}
+  footer ul a,.soc a{display:inline-block;padding:9px 0}
+  footer .tel{padding:6px 0}
+  footer a[href^=mailto]{display:inline-block;padding:8px 0}
+  .soc{flex-wrap:wrap;gap:4px 18px}
+  .f-bot{flex-direction:column;gap:6px}
+  .burger{width:44px;height:44px;margin-right:-8px}
+  .nav.open ul a{display:block;padding:6px 0}
+  .nav.open .lang a{padding:8px 14px}
+  .nav.open .btn{width:100%;justify-content:center;height:48px}
+}
+@media (max-width:960px){.nav.open .burger{order:0}.nav.open ul,.nav.open .lang,.nav.open .btn{order:1}}
+[hidden]{display:none!important}
+
+/* ===== заставка: чашка наполняется кофе ===== */
+#loader{display:none}
+.is-loading{overflow:hidden}
+.is-loading #loader{display:grid}
+#loader{position:fixed;inset:0;z-index:100;place-items:center;align-content:center;gap:18px;
+  background:radial-gradient(60% 50% at 50% 42%,#f6e6d3,transparent 70%),radial-gradient(40% 40% at 85% 90%,rgba(176,120,74,.18),transparent 70%),var(--paper);
+  clip-path:circle(150% at 50% 44%);transition:clip-path .9s cubic-bezier(.7,0,.3,1)}
+#loader.done{clip-path:circle(0% at 50% 44%)}
+#loader svg{width:min(56vw,230px);height:auto;overflow:visible}
+.ld-cup{transform-origin:100px 160px;animation:ldIn .7s cubic-bezier(.2,.8,.2,1) both}
+#loader.done .ld-cup{animation:ldOut .5s ease-in both}
+@keyframes ldIn{from{opacity:0;transform:translateY(18px) scale(.94)}}
+@keyframes ldOut{to{transform:translateY(-14px) scale(1.04)}}
+.ld-wave{animation:ldWave 2.2s linear infinite}
+.ld-wave.back{animation-duration:3.4s;animation-direction:reverse}
+@keyframes ldWave{to{transform:translateX(-100px)}}
+.ld-steam path{fill:none;stroke:#b0784a;stroke-width:3;stroke-linecap:round;opacity:0;stroke-dasharray:60;stroke-dashoffset:60}
+#loader.hot .ld-steam path{animation:ldSteam 2.4s ease-in-out infinite}
+#loader.hot .ld-steam path:nth-child(2){animation-delay:.5s}
+#loader.hot .ld-steam path:nth-child(3){animation-delay:1s}
+@keyframes ldSteam{0%{opacity:0;stroke-dashoffset:60;transform:translateY(6px)}40%{opacity:.55}100%{opacity:0;stroke-dashoffset:0;transform:translateY(-16px)}}
+.ld-meta{display:flex;flex-direction:column;align-items:center;gap:6px;animation:ldIn .7s .15s cubic-bezier(.2,.8,.2,1) both}
+.ld-brand{display:flex;align-items:center;gap:10px;font:600 15px var(--sans);letter-spacing:.02em}
+.ld-brand b{display:grid;place-items:center;width:32px;height:32px;border:1.5px solid currentColor;font:500 15px var(--brand)}
+.ld-pct{font:400 13px var(--sans);color:var(--muted);letter-spacing:.12em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.is-loading .hero-text>*{opacity:0;transform:translateY(24px)}
+.hero-text>*{transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.hero-text>*:nth-child(2){transition-delay:.08s}.hero-text>*:nth-child(3){transition-delay:.16s}.hero-text>*:nth-child(4){transition-delay:.24s}.hero-text>*:nth-child(5){transition-delay:.32s}
+@media (prefers-reduced-motion:reduce){.ld-wave,#loader.hot .ld-steam path{animation:none}#loader{transition:opacity .3s}#loader.done{opacity:0;clip-path:none}}
 </style>
 <script src="js/fonts.js"></script>
 </head>
 <body>
+<div id="loader" role="status" aria-live="polite" aria-label="Загрузка">
+  <svg viewBox="0 0 200 200" aria-hidden="true">
+    <defs>
+      <clipPath id="ldGlass"><path d="M47 74H153C153 118 146 146 127 153H73C54 146 47 118 47 74Z"/></clipPath>
+      <linearGradient id="ldCoffee" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4426"/><stop offset="1" stop-color="#2e170b"/></linearGradient>
+      <linearGradient id="ldStreamG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a2f17" stop-opacity="0"/><stop offset=".35" stop-color="#5a2f17" stop-opacity=".9"/><stop offset="1" stop-color="#4a2512"/></linearGradient>
+      <linearGradient id="ldGlassFill" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".45"/></linearGradient>
+    </defs>
+    <g class="ld-steam"><path d="M84 52c-8-9 8-14 0-24"/><path d="M100 50c-8-9 8-14 0-26"/><path d="M116 52c-8-9 8-14 0-24"/></g>
+    <g class="ld-cup">
+      <ellipse cx="100" cy="168" rx="80" ry="12" fill="#e7d6c3"/>
+      <ellipse cx="100" cy="166" rx="54" ry="7" fill="#d9c3ab"/>
+      <rect id="ldStream" x="97.5" y="-40" width="5" height="190" rx="2.5" fill="url(#ldStreamG)"/>
+      <g clip-path="url(#ldGlass)">
+        <g id="ldLiquid" transform="translate(0 160)">
+          <path class="ld-wave back" fill="#c08452" d="M0 -3q25-7 50 0t50 0t50 0t50 0t50 0t50 0V130H0Z"/>
+          <path class="ld-wave" fill="url(#ldCoffee)" d="M0 2q25-6 50 0t50 0t50 0t50 0t50 0t50 0V130H0Z"/>
+        </g>
+      </g>
+      <path d="M47 74H153C153 118 146 146 127 153H73C54 146 47 118 47 74Z" fill="url(#ldGlassFill)" stroke="#2b2725" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M153 88c24-2 29 36-4 45" fill="none" stroke="#2b2725" stroke-width="3" stroke-linecap="round"/>
+      <path d="M56 84c0 22 3 40 10 52" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+      <ellipse cx="100" cy="74" rx="53" ry="3.5" fill="none" stroke="#2b2725" stroke-width="3"/>
+    </g>
+  </svg>
+  <div class="ld-meta"><div class="ld-brand"><b>CB</b>Coffee Boom</div><div class="ld-pct" id="ldPct">Варим кофе · 0%</div></div>
+</div>
+<script>
+(function () {
+  var root = document.documentElement, L = document.getElementById('loader');
+  if (!root.classList.contains('is-loading')) { L.remove(); window.CB_READY = true; return; }
+  var liq = document.getElementById('ldLiquid'), st = document.getElementById('ldStream'), pct = document.getElementById('ldPct');
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var target = 0.15, shown = 0, t0 = performance.now(), MIN = reduce ? 300 : 2200, MAX = 7000, done = false;
+  function bump(v) { target = Math.max(target, v); }
+  document.addEventListener('DOMContentLoaded', function () { bump(0.6); });
+  addEventListener('load', function () {
+    bump(0.85);
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { bump(1); });
+  });
+  var TOP = 80, BOTTOM = 158, last = t0;
+  function frame(now) {
+    var el = now - t0, dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
+    var goal = Math.min(target, el / MIN);          // не быстрее минимального времени
+    if (el > MAX) goal = 1;
+    shown += (goal - shown) * (reduce ? 1 : 1 - Math.exp(-dt * 5)) + (goal > shown ? dt * 0.08 : 0);
+    if (shown > goal) shown = goal;
+    var y = BOTTOM - (BOTTOM - TOP) * shown;
+    liq.setAttribute('transform', 'translate(0 ' + y.toFixed(2) + ')');
+    var top = shown > 0.985 ? -40 + (shown - 0.985) / 0.015 * (y + 40) : -40;   // струя заканчивается
+    st.setAttribute('y', top.toFixed(1)); st.setAttribute('height', Math.max(0, y - top).toFixed(1));
+    if (shown > 0.7) L.classList.add('hot');
+    pct.textContent = (shown >= 0.999 ? 'Готово' : 'Варим кофе') + ' · ' + Math.round(shown * 100) + '%';
+    if (shown >= 0.999 && !done) { done = true; setTimeout(finish, reduce ? 0 : 650); return; }
+    requestAnimationFrame(frame);
+  }
+  function finish() {
+    try { sessionStorage.setItem('cbIntro', '1'); } catch (e) {}
+    L.classList.add('done');
+    root.classList.remove('is-loading');
+    window.CB_READY = true;
+    document.dispatchEvent(new Event('cb-ready'));
+    setTimeout(function () { L.remove(); }, 1000);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="grain" aria-hidden="true"></div>
 
@@ -373,9 +540,9 @@ footer{background:radial-gradient(50% 120% at 50% 0%,rgba(176,120,74,.18),transp
       <li><a href="#franchise">Франшиза</a></li>
       <li><a href="#journal">Журнал</a></li>
     </ul>
-    <div class="lang"><a href="#" class="on">РУ</a><a href="#">ҚЗ</a><a href="#">EN</a></div>
+    <div class="lang"><a href="#" class="on" aria-current="true">РУ</a><a href="https://coffeeboom.kz/" hreflang="kk" lang="kk" title="Қазақша нұсқа">ҚЗ</a><a href="https://coffeeboom.kz/en/" hreflang="en" lang="en" title="English version">EN</a></div>
     <a href="#find" class="btn btn-dark">Найти кофейню</a>
-    <button class="burger" aria-label="Меню" onclick="document.getElementById('nav').classList.toggle('open')"><span></span><span></span><span></span></button>
+    <button class="burger" aria-label="Меню" aria-expanded="false" onclick="this.setAttribute('aria-expanded',document.getElementById('nav').classList.toggle('open'))"><span></span><span></span><span></span></button>
   </nav>
 </header>
 
@@ -389,7 +556,7 @@ footer{background:radial-gradient(50% 120% at 50% 0%,rgba(176,120,74,.18),transp
       <h1>Место, где становятся <em>друзьями</em></h1>
       <p class="lead">Свой кофе, своя кухня и десерты ручной работы — и атмосфера, в которую хочется возвращаться.</p>
       <div class="cta">
-        <a href="#find" class="btn btn-acc">Найти кофейню рядом →</a>
+        <a href="#find" class="btn btn-acc" data-near>Найти кофейню рядом →</a>
         <a href="#loyalty" class="btn btn-line">Кешбэк до 10%</a>
       </div>
       <div class="stats">
@@ -423,19 +590,19 @@ footer{background:radial-gradient(50% 120% at 50% 0%,rgba(176,120,74,.18),transp
       <p class="lead">Спешите на работу или хотите провести вечер с друзьями — выберите свой формат.</p>
     </div>
     <div class="formats">
-      <a href="#find" class="fmt">
+      <a href="#find" class="fmt" data-fmt="CB">
         <img src="img/fmt-since.webp" alt="Coffee Boom Since 2010" loading="lazy">
         <span class="tag">130+ кофеен</span>
         <h3>CB Since 2010</h3>
         <p>Классическая Coffee Boom: свой кофе, своя кухня, свои десерты. Одна из кофеен наверняка рядом с вами.</p>
       </a>
-      <a href="#find" class="fmt">
+      <a href="#find" class="fmt" data-fmt="CBRB">
         <img src="img/fmt-roasters.webp" alt="Coffee Boom Roasters &amp; Bakery" loading="lazy">
         <span class="tag">Новый формат</span>
         <h3>CB Roasters &amp; Bakery</h3>
         <p>Обжарка зерна каждый день в 12:00 и выпечка прямо при вас. Coffee, food, vibe.</p>
       </a>
-      <a href="#find" class="fmt solo">
+      <a href="#find" class="fmt solo" data-fmt="CBE">
         <div class="big">to go</div>
         <div>
           <span class="tag">Express</span>
@@ -494,8 +661,8 @@ footer{background:radial-gradient(50% 120% at 50% 0%,rgba(176,120,74,.18),transp
       <h2>Чем чаще заходите — тем больше получаете</h2>
       <div class="badge-1">1 балл = 1 тенге · оплата баллами до 20% чека</div>
       <div class="stores">
-        <a class="store" href="#"><svg viewBox="0 0 24 24"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg><span>Загрузите в<b>App Store</b></span></a>
-        <a class="store" href="#"><svg viewBox="0 0 24 24"><path d="M3.6 1.8 13.4 12l-9.8 10.2c-.4-.2-.6-.7-.6-1.2V3c0-.5.2-1 .6-1.2zm11 11.4 2.6 2.7-11.3 6.4 8.7-9.1zm3.9-3.1 2.4 1.4c.8.5.8 1.7 0 2.2l-2.4 1.4-2.8-2.9 2.8-2.1zM5.9 1.7l11.3 6.4-2.6 2.7-8.7-9.1z"/></svg><span>Доступно в<b>Google Play</b></span></a>
+        <a class="store" href="https://apps.apple.com/us/app/coffee-boom/id6747636825" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg><span>Загрузите в<b>App Store</b></span></a>
+        <a class="store" href="https://play.google.com/store/apps/details?id=com.food.coffeeboom&amp;hl=ru" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M3.6 1.8 13.4 12l-9.8 10.2c-.4-.2-.6-.7-.6-1.2V3c0-.5.2-1 .6-1.2zm11 11.4 2.6 2.7-11.3 6.4 8.7-9.1zm3.9-3.1 2.4 1.4c.8.5.8 1.7 0 2.2l-2.4 1.4-2.8-2.9 2.8-2.1zM5.9 1.7l11.3 6.4-2.6 2.7-8.7-9.1z"/></svg><span>Доступно в<b>Google Play</b></span></a>
       </div>
       <div class="card3d" tabindex="0" role="img" aria-label="Бонусная карта Coffee Boom. Перетащите или используйте стрелки, чтобы покрутить.">
         <div class="c3-in">
@@ -557,7 +724,7 @@ footer{background:radial-gradient(50% 120% at 50% 0%,rgba(176,120,74,.18),transp
         <li>Поддержка на всех этапах, не только на старте</li>
       </ul>
       <div class="cta" style="display:flex;gap:12px;flex-wrap:wrap">
-        <a href="mailto:hello@coffeeboom.kz?subject=Франшиза%20Coffee%20Boom" class="btn btn-dark">Получить расчёт для своего города</a>
+        <a href="#lead" class="btn btn-dark" data-lead>Получить расчёт для своего города</a>
         <a href="tel:+77073130202" class="btn btn-line">Позвонить</a>
       </div>
     </div>
@@ -585,6 +752,7 @@ footer{background:radial-gradient(50% 120% at 50% 0%,rgba(176,120,74,.18),transp
       </div>
       <aside class="map-panel" id="mapPanel" aria-live="polite">
         <label class="mp-sel"><span class="sr">Город</span><select id="citySel" aria-label="Город"></select></label>
+        <button class="mp-near" id="mpNear" type="button">📍 Найти ближайшую ко мне</button>
         <div class="mp-count" id="mpCount"></div>
         <div class="mp-fmt" id="mpFmt"></div>
         <ul class="mp-list" id="mpList"></ul>
@@ -599,12 +767,12 @@ footer{background:radial-gradient(50% 120% at 50% 0%,rgba(176,120,74,.18),transp
   <div class="wrap">
     <div class="head">
       <div><div class="eyebrow">Журнал</div><h2>Истории, люди, кофе</h2></div>
-      <a href="#" class="btn btn-line">Все статьи</a>
+      <a href="https://coffeeboom.kz/ru/blog/" class="btn btn-line" target="_blank" rel="noopener">Все статьи</a>
     </div>
     <div class="journal">
-      <a href="#" class="post"><small>Редакция Coffee Boom</small><h3>Распространение кофе в мире</h3><span>Читать →</span></a>
-      <a href="#" class="post"><small>Редакция Coffee Boom</small><h3>Как люди учились готовить кофе</h3><span>Читать →</span></a>
-      <a href="#" class="post"><small>Редакция Coffee Boom</small><h3>Легенды открытия кофе</h3><span>Читать →</span></a>
+      <a href="https://coffeeboom.kz/ru/blog/rasprostranenie-kofe-v-mire/" class="post" target="_blank" rel="noopener"><small>Редакция Coffee Boom</small><h3>Распространение кофе в мире</h3><span>Читать →</span></a>
+      <a href="https://coffeeboom.kz/ru/blog/kak-chelovechestvo-uchilos-gotovit-kofe/" class="post" target="_blank" rel="noopener"><small>Редакция Coffee Boom</small><h3>Как люди учились готовить кофе</h3><span>Читать →</span></a>
+      <a href="https://coffeeboom.kz/ru/blog/legendy-otkrytiya-kofe/" class="post" target="_blank" rel="noopener"><small>Редакция Coffee Boom</small><h3>Легенды открытия кофе</h3><span>Читать →</span></a>
     </div>
   </div>
 </section>
@@ -619,17 +787,41 @@ footer{background:radial-gradient(50% 120% at 50% 0%,rgba(176,120,74,.18),transp
         <a class="tel" href="tel:+77020009959">+7 702 000-99-59</a>
         <a href="mailto:hello@coffeeboom.kz">hello@coffeeboom.kz</a>
       </div>
-      <div><h4>Компания</h4><ul><li><a href="#">О нас</a></li><li><a href="#formats">Форматы</a></li><li><a href="#own">Обжарка</a></li><li><a href="#own">Фабрика кухни</a></li><li><a href="#">Вакансии</a></li></ul></div>
-      <div><h4>Гостям</h4><ul><li><a href="#loyalty">Программа лояльности</a></li><li><a href="#find">Кофейни на карте</a></li><li><a href="#journal">Журнал</a></li><li><a href="#">Контакты</a></li></ul></div>
-      <div><h4>Партнёрам</h4><ul><li><a href="#franchise">Франшиза</a></li><li><a href="#">Поставщикам</a></li><li><a href="#">Предложить помещение</a></li><li><a href="#">Рекламодателям</a></li></ul></div>
+      <div><h4>Компания</h4><ul><li><a href="https://coffeeboom.kz/ru/about/" target="_blank" rel="noopener">О нас</a></li><li><a href="#formats">Форматы</a></li><li><a href="#own">Обжарка</a></li><li><a href="#own">Фабрика кухни</a></li><li><a href="https://coffeeboom.kz/ru/about/jobs/" target="_blank" rel="noopener">Вакансии</a></li></ul></div>
+      <div><h4>Гостям</h4><ul><li><a href="#loyalty">Программа лояльности</a></li><li><a href="#find">Кофейни на карте</a></li><li><a href="#journal">Журнал</a></li><li><a href="https://coffeeboom.kz/ru/about/contacts/" target="_blank" rel="noopener">Контакты</a></li></ul></div>
+      <div><h4>Партнёрам</h4><ul><li><a href="#franchise">Франшиза</a></li><li><a href="https://coffeeboom.kz/ru/about/supply/" target="_blank" rel="noopener">Поставщикам</a></li><li><a href="https://coffeeboom.kz/ru/about/offer-location/" target="_blank" rel="noopener">Предложить помещение</a></li><li><a href="https://coffeeboom.kz/ru/about/advertising/" target="_blank" rel="noopener">Рекламодателям</a></li></ul></div>
     </div>
     <div class="f-bot">
       <span>© 2010–2026 Coffee Boom</span>
-      <div class="soc"><a href="#">Instagram</a><a href="#">TikTok</a><a href="#">Threads</a><a href="#">YouTube</a></div>
-      <a href="#">Политика конфиденциальности</a>
+      <div class="soc"><a href="https://www.instagram.com/coffeeboom2010/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@coffeeboom2010" target="_blank" rel="noopener">TikTok</a><a href="https://www.threads.com/@coffeeboom2010" target="_blank" rel="noopener">Threads</a><a href="https://www.youtube.com/@CoffeeBoom-vq9pr" target="_blank" rel="noopener">YouTube</a></div>
+      <a href="https://coffeeboom.kz/ru/privacy-policy/" target="_blank" rel="noopener">Политика конфиденциальности</a>
     </div>
   </div>
 </footer>
+
+<dialog class="lead-dlg" id="lead" aria-labelledby="leadT">
+  <div class="lead-in">
+    <button class="lead-x" type="button" data-close aria-label="Закрыть">×</button>
+    <div class="eyebrow">Франшиза</div>
+    <h3 id="leadT">Расчёт кофейни для вашего города</h3>
+    <p>Оставьте контакты — менеджер франшизы пришлёт финмодель, форматы и требования к помещению.</p>
+    <form class="lead-f" id="leadForm" novalidate>
+      <label data-err="Как к вам обращаться?">Имя<input name="name" autocomplete="name" required></label>
+      <label data-err="Введите номер полностью">Телефон<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" required></label>
+      <label data-err="Укажите город">Город<input name="city" autocomplete="address-level2" list="leadCities" required></label>
+      <label>Помещение<select name="place"><option>Есть своё</option><option>Ищу в аренду</option><option>Пока нет</option></select></label>
+      <label class="full">Комментарий<textarea name="msg" placeholder="Например: интересует формат Express у бизнес-центра"></textarea></label>
+      <label class="chk full"><input type="checkbox" name="ok" checked>Согласен на обработку персональных данных</label>
+      <button class="btn btn-acc" type="submit">Отправить заявку</button>
+    </form>
+    <div class="lead-ok" id="leadOk" hidden>
+      <i>✓</i><h3>Почти готово!</h3>
+      <p>Открылось письмо с вашей заявкой — нажмите «Отправить». Если почта не открылась, позвоните: <a href="tel:+77073130202">+7 707 313-02-02</a></p>
+      <button class="btn btn-dark" type="button" data-close>Хорошо</button>
+    </div>
+    <datalist id="leadCities"></datalist>
+  </div>
+</dialog>
 
 <script>
 const cities=["Астана","Алматы","Атырау","Шымкент","Актау","Караганда","Павлодар","Усть-Каменогорск","Актобе","Кокшетау","Костанай","Кызылорда","Боровое","Жезказган","Москва","Петропавловск","Семей","Темиртау","Туркестан","Щучинск","Экибастуз"];
@@ -642,5 +834,6 @@ document.querySelectorAll("#nav ul a").forEach(a=>a.onclick=()=>document.getElem
 <script src="js/data.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/map.js"></script>
+<script src="js/ui.js"></script>
 </body>
 </html>

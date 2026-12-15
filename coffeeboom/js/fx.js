@@ -2,6 +2,7 @@
 (function () {
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var lite = !!window.CB_LITE; // телефоны и слабые устройства (флаг ставится в <head>)
 
   /* ---------- 1. WebGL: плавающие кофейные зёрна ---------- */
   function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -83,11 +84,11 @@
     if (!cv || !window.THREE) return;
     var T = window.THREE, r;
     try {
-      r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' });
+      r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: lite ? 'default' : 'high-performance' });
     } catch (e) { cv.remove(); return; }
 
     var mobile = matchMedia('(max-width: 960px)').matches;
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2));
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.35 : 2));
     r.outputColorSpace = T.SRGBColorSpace;
     r.toneMapping = T.ACESFilmicToneMapping;
     r.toneMappingExposure = 1.0;
@@ -108,6 +109,8 @@
 
     var tex = surfaceTexture(T);
     function beanMat(tint, rough) {
+      // на телефоне — обычный PBR без лака и бархата: шейдер в 2–3 раза легче
+      if (lite) return new T.MeshStandardMaterial({ vertexColors: true, color: tint, roughness: rough * 0.85, roughnessMap: tex, bumpMap: tex, bumpScale: 1.2 });
       return new T.MeshPhysicalMaterial({
         vertexColors: true, color: tint, roughness: rough, roughnessMap: tex,
         bumpMap: tex, bumpScale: 1.2, clearcoat: 0.35, clearcoatRoughness: 0.12,
@@ -117,9 +120,9 @@
     function rnd(a, b) { return a + Math.random() * (b - a); }
 
     /* --- фоновые зёрна: крупные, вдалеке, в дымке --- */
-    var geos = [makeBean(T, 11), makeBean(T, 27), makeBean(T, 53)];
+    var geos = lite ? [] : [makeBean(T, 11), makeBean(T, 27), makeBean(T, 53)];
     var mats = [0xffffff, 0xf2e2d4, 0xffeadc, 0xe6d6cc].map(function (c, i) { return beanMat(c, 0.62 + (i % 3) * 0.06); });
-    var amb = [], NA = mobile ? 5 : 10;
+    var amb = [], NA = lite ? 0 : 10;
     for (var k = 0; k < NA; k++) {
       var m = new T.Mesh(geos[k % 3], mats[k % 4]);
       m.rotation.set(rnd(0, 6.3), rnd(0, 6.3), rnd(0, 6.3));
@@ -134,7 +137,7 @@
     /* --- логотип из зёрен (один InstancedMesh) --- */
     // зёрен создаём с запасом: точки пересчитываются, когда загрузится фирменный шрифт знака
     var lp = logoPoints(mobile), P = lp.pts, CAP = Math.max(P.length * 1.5 | 0, mobile ? 500 : 800), n = 0;
-    var lgeo = makeBean(T, 7, 30, 22);
+    var lgeo = lite ? makeBean(T, 7, 18, 12) : makeBean(T, 7, 30, 22);
     var inst = new T.InstancedMesh(lgeo, beanMat(0xffffff, 0.6), CAP);
     inst.instanceMatrix.setUsage(T.DynamicDrawUsage);
     var logo = new T.Group(); logo.add(inst); scene.add(logo);
@@ -159,6 +162,7 @@
     function setLogo(l) {
       lp = l; P = l.pts; n = Math.min(P.length, CAP); inst.count = n;
       for (var i = 0; i < n; i++) delay[i] = 0.35 + (P[i][0] + 0.5) * 1.1 + rnd(0, 0.35);
+      maxDelay = 0; for (i = 0; i < n; i++) if (delay[i] > maxDelay) maxDelay = delay[i];
     }
     setLogo(lp);
     if (document.fonts && document.fonts.load) {
@@ -254,17 +258,28 @@
         inst.setMatrixAt(i, dummy.matrix);
       }
       inst.instanceMatrix.needsUpdate = true;
-      logo.rotation.y = mx * 0.32 + Math.sin(t * 0.45) * 0.06;
-      logo.rotation.x = my * 0.18 + Math.cos(t * 0.38) * 0.04;
+      if (lite) {
+        var e = 0; for (var q = 0; q < n; q++) e += vx[q] * vx[q] + vy[q] * vy[q] + vz[q] * vz[q];
+        energy = e / Math.max(1, n) / (L * L);
+        introDone = ti > 0 && ti > maxDelay + 0.8 && !held;
+      }
+      var sway = lite ? 0 : 1;
+      logo.rotation.y = mx * 0.32 + Math.sin(t * 0.45) * 0.06 * sway;
+      logo.rotation.x = my * 0.18 + Math.cos(t * 0.38) * 0.04 * sway;
 
       glow.position.set(mx * 7, -my * 4.5, 5.5);
       cam.position.x = mx * 0.4; cam.lookAt(0, 0, 0);
       if (!skipRender) r.render(scene, cam);
     }
 
-    var visible = true, running = false, last = 0;
+    var visible = true, running = false, last = 0, energy = 1, introDone = false, maxDelay = 2, calm = 0, lastScat = -1;
     function loop(now) {
       if (!visible || document.hidden) { running = false; return; }
+      // облегчённый режим: когда зёрна собрались и ничего не двигается — перестаём рисовать (батарея и плавный скролл)
+      if (lite && window.CB_READY && introDone && energy < 2e-5 && Math.abs(tx - mx) + Math.abs(ty - my) < 2e-3) {
+        if (++calm > 20) { running = false; return; }
+      } else calm = 0;
+      if (!window.CB_READY) { last = now; requestAnimationFrame(loop); return; } // пока идёт заставка — не рисуем
       // физика подшагами: на слабых устройствах анимация идёт с той же скоростью
       var real = Math.min(0.25, (now - last) / 1000 || 0), steps = Math.max(1, Math.ceil(real * 40)), dt = real / steps; last = now;
       for (var s = 0; s < steps; s++) { time += dt; draw(time, dt, s < steps - 1); }
@@ -272,11 +287,22 @@
     }
     function start() { if (!running && !reduce) { running = true; last = performance.now(); requestAnimationFrame(loop); } }
 
+    // слёт зёрен — когда логотип на экране и заставка уже ушла
+    var stageSeen = false;
+    function tryIntro() { if (stageSeen && window.CB_READY && introAt < 0) { introAt = time; start(); } }
+    document.addEventListener('cb-ready', tryIntro);
     if (stage && !reduce) new IntersectionObserver(function (es) {
-      if (es[0].isIntersecting && introAt < 0) introAt = time;
+      stageSeen = es[0].isIntersecting; tryIntro();
     }, { threshold: 0.35 }).observe(stage); else introAt = 0;
-    new ResizeObserver(layout).observe(cv);
+    new ResizeObserver(function () { layout(); if (!reduce) { calm = 0; start(); } }).observe(cv);
     layout();
+    // в облегчённом режиме цикл засыпает — будим его прокруткой и касаниями
+    if (lite) {
+      var wake = function () { calm = 0; if (visible) start(); };
+      addEventListener('scroll', wake, { passive: true });
+      addEventListener('pointermove', wake, { passive: true });
+      addEventListener('pointerdown', wake, { passive: true });
+    }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
     new IntersectionObserver(function (e) { visible = e[0].isIntersecting; if (visible) start(); }).observe(cv);
     document.addEventListener('visibilitychange', start);
